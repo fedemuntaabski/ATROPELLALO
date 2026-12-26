@@ -261,15 +261,13 @@ public class LootManager {
      * @param g2d Contexto gráfico
      */
     public void render(Graphics2D g2d) {
-        // Renderizar loot normal (copia para evitar ConcurrentModificationException)
-        List<Loot> lootCopy = new ArrayList<>(lootItems);
-        for (Loot loot : lootCopy) {
+        // Renderizar loot normal
+        for (Loot loot : lootItems) {
             loot.render(g2d);
         }
         
-        // Renderizar orbes de XP (copia para evitar ConcurrentModificationException)
-        List<XPOrb> orbsCopy = new ArrayList<>(xpOrbs);
-        for (XPOrb orb : orbsCopy) {
+        // Renderizar orbes de XP
+        for (XPOrb orb : xpOrbs) {
             orb.render(g2d);
         }
     }

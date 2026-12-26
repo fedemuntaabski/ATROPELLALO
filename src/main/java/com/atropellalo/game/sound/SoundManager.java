@@ -5,6 +5,7 @@ import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.weapon.WeaponType;
 
 import javax.sound.sampled.*;
+import javax.swing.SwingUtilities;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -539,10 +540,16 @@ public class SoundManager {
             if (loop) {
                 musicClip.loop(Clip.LOOP_CONTINUOUSLY);
             } else {
-                // Crear y guardar listener para reproducir la siguiente pista
+                // Crear y guardar listener para reproducir la siguiente pista.
+                // El aviso llega en el hilo de audio: el estado se toca solo en el de la interfaz.
+                Clip track = musicClip;
                 gameplayMusicListener = event -> {
-                    if (event.getType() == LineEvent.Type.STOP && !musicClip.isRunning()) {
-                        playNextGameplayTrack();
+                    if (event.getType() == LineEvent.Type.STOP) {
+                        SwingUtilities.invokeLater(() -> {
+                            if (musicClip == track && !track.isRunning()) {
+                                playNextGameplayTrack();
+                            }
+                        });
                     }
                 };
                 musicClip.addLineListener(gameplayMusicListener);

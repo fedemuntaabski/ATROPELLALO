@@ -18,6 +18,7 @@ import com.atropellalo.game.upgrade.UpgradeOption;
 import com.atropellalo.game.weapon.WeaponManager;
 
 import javax.swing.JPanel;
+import javax.swing.Timer;
 import javax.imageio.ImageIO;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -34,18 +35,21 @@ import java.util.logging.Logger;
  * Panel de renderizado del juego.
  * Responsable de dibujar el mapa de fondo y todos los elementos del juego.
  * Contiene el game loop principal.
+ * La lógica, la entrada y el dibujo corren en el hilo de eventos de Swing,
+ * así que las listas del juego no necesitan copias ni sincronización.
  */
-public class GamePanel extends JPanel implements Runnable, KeyListener {
+public class GamePanel extends JPanel implements KeyListener {
     
     private static final Logger LOGGER = Logger.getLogger(GamePanel.class.getName());
     private static final String MAP_IMAGE_PATH = "/img/map.png";
-    private static final int TARGET_FPS = 60;
-    private static final long OPTIMAL_TIME = 1000000000 / TARGET_FPS;
+    // En Windows con Java 17 el Timer solo resuelve múltiplos de ~15,6 ms: con 16 ms
+    // da 33 FPS. Con 14 ms queda entre 63 y 67 FPS en Java 17 y 25.
+    private static final int FRAME_DELAY_MS = 14;
     
-    private Thread gameThread;
-    private boolean running;
-    private volatile boolean paused;
-    private volatile boolean pausedByMenu;
+    private final Timer gameTimer = new Timer(FRAME_DELAY_MS, e -> runFrame());
+    private long lastFrameTime;
+    private boolean paused;
+    private boolean pausedByMenu;
     
     // Imagen del mapa de estacionamiento
     private BufferedImage mapImage;
@@ -421,6 +425,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         void onReturnToMenu();
     }
     
+    EnemyManager getEnemyManager() {
+        return enemyManager;
+    }
+
     /**
      * Verifica si el juego está pausado.
      * @return true si está pausado
@@ -433,10 +441,9 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
      * Inicia el game loop.
      */
     public void startGameLoop() {
-        if (gameThread == null) {
-            running = true;
-            gameThread = new Thread(this);
-            gameThread.start();
+        if (!gameTimer.isRunning()) {
+            lastFrameTime = System.nanoTime();
+            gameTimer.start();
             LOGGER.info("Game loop iniciado");
         }
     }
@@ -445,39 +452,23 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
      * Detiene el game loop.
      */
     public void stopGameLoop() {
-        running = false;
+        gameTimer.stop();
     }
     
-    @Override
-    public void run() {
-        long lastTime = System.nanoTime();
+    private void runFrame() {
+        long now = System.nanoTime();
+        float deltaTime = (now - lastFrameTime) / 1000000000f;
+        lastFrameTime = now;
         
-        while (running) {
-            long now = System.nanoTime();
-            long updateLength = now - lastTime;
-            lastTime = now;
-            float deltaTime = updateLength / 1000000000f;
-            
-            // Actualizar debug antes del update del juego
-            int totalLoot = lootManager.getFuelCount() + lootManager.getScrapCount() + lootManager.getXPOrbCount();
-            debugManager.update(now, 
-                enemyManager.getEnemies().size(), 
-                weaponManager.getActiveProjectiles(), 
-                totalLoot);
-            
-            update(deltaTime);
-            repaint();
-            
-            try {
-                long sleepTime = (OPTIMAL_TIME - (System.nanoTime() - now)) / 1000000;
-                if (sleepTime > 0) {
-                    Thread.sleep(sleepTime);
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                LOGGER.log(Level.WARNING, "Game loop interrumpido", e);
-            }
-        }
+        // Actualizar debug antes del update del juego
+        int totalLoot = lootManager.getFuelCount() + lootManager.getScrapCount() + lootManager.getXPOrbCount();
+        debugManager.update(now, 
+            enemyManager.getEnemies().size(), 
+            weaponManager.getActiveProjectiles(), 
+            totalLoot);
+        
+        update(deltaTime);
+        repaint();
     }
     
     /**

@@ -587,9 +587,8 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
         // Renderizar proyectiles y charcos de los Spitters (debajo de los enemigos)
         SpitterZombie.renderProjectilesAndPuddles(g2d);
         
-        // Renderizar enemigos (copia para evitar ConcurrentModificationException)
-        List<Enemy> enemiesCopy = new ArrayList<>(enemies);
-        for (Enemy enemy : enemiesCopy) {
+        // Renderizar enemigos
+        for (Enemy enemy : enemies) {
             enemy.render(g2d);
         }
     }

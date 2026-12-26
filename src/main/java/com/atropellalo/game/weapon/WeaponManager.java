@@ -115,9 +115,8 @@ public class WeaponManager {
             weapon.render(g2d, playerX, playerY);
         }
         
-        // Renderizar proyectiles (crear copia defensiva para evitar ConcurrentModificationException)
-        List<Projectile> projectilesCopy = new ArrayList<>(projectiles);
-        for (Projectile projectile : projectilesCopy) {
+        // Renderizar proyectiles
+        for (Projectile projectile : projectiles) {
             projectile.render(g2d);
         }
     }
@@ -127,9 +126,7 @@ public class WeaponManager {
      * @param g2d Contexto gráfico
      */
     public void render(Graphics2D g2d) {
-        // Crear copia defensiva para evitar ConcurrentModificationException
-        List<Projectile> projectilesCopy = new ArrayList<>(projectiles);
-        for (Projectile projectile : projectilesCopy) {
+        for (Projectile projectile : projectiles) {
             projectile.render(g2d);
         }
     }
