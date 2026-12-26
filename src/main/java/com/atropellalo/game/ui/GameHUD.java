@@ -289,7 +289,7 @@ public class GameHUD {
         // Icono de advertencia si el combustible es bajo
         if (fuelPercent < 0.2f && fuelPercent > 0) {
             g2d.setColor(Color.RED);
-            g2d.setFont(new Font("Arial", Font.BOLD, 16));
+            g2d.setFont(new Font(Font.DIALOG, Font.BOLD, 16));
             g2d.drawString("⚠", x + GameConfig.HUD_BAR_WIDTH + 5, y + 15);
         }
     }

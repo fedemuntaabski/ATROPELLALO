@@ -446,7 +446,7 @@ public class BruiserBoss extends Enemy {
      */
     private void renderBossIndicator(Graphics2D g2d, int renderX, int renderY) {
         g2d.setColor(new Color(218, 165, 32));
-        g2d.setFont(new Font("Arial", Font.BOLD, 12));
+        g2d.setFont(new Font(Font.DIALOG, Font.BOLD, 12));
         String bossLabel = "★ APLASTADOR ★";
         FontMetrics fm = g2d.getFontMetrics();
         int labelWidth = fm.stringWidth(bossLabel);

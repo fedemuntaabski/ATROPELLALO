@@ -653,7 +653,7 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
             if (currentBoss != null && currentBoss.isAlive()) {
                 // Alerta de jefe activo
                 g2d.setColor(new Color(218, 165, 32)); // Dorado
-                g2d.setFont(new Font("Arial", Font.BOLD, 18));
+                g2d.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
                 String bossAlert = "★ ¡JEFE ACTIVO! ★";
                 g2d.drawString(bossAlert, x - 40, y + 40);
                 

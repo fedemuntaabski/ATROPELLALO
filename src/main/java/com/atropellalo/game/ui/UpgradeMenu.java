@@ -288,7 +288,7 @@ public class UpgradeMenu {
         }
         
         // Indicador de tipo
-        g2d.setFont(new Font("Arial", Font.ITALIC, 12));
+        g2d.setFont(new Font(Font.DIALOG, Font.ITALIC, 12));
         String typeText = getTypeIndicator(option);
         g2d.setColor(getTypeColor(option));
         fm = g2d.getFontMetrics();
