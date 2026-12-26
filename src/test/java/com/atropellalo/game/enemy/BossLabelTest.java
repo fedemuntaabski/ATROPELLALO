@@ -55,7 +55,7 @@ class BossLabelTest {
                     matches++;
                 }
             }
-            // Una fila del borde es continua; las letras del nombre no llegan a tantos píxeles seguidos
+            // El borde ocupa todo el ancho de la barra; el nombre queda más arriba
             if (matches > 70) {
                 return y;
             }

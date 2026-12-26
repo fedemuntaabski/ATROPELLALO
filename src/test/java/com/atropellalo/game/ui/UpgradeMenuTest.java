@@ -35,9 +35,12 @@ class UpgradeMenuTest {
     @Test
     void unTextoDeDosLineasConservaTodasLasPalabrasEnOrden() {
         String text = "Daño explosivo en área sobre el enemigo más cercano";
+        // El ancho sale del propio texto: las fuentes cambian de un sistema a otro
+        int width = metrics.stringWidth(text) * 3 / 4;
 
-        List<String> lines = UpgradeMenu.wrap(text, metrics, WIDTH);
+        List<String> lines = UpgradeMenu.wrap(text, metrics, width);
 
+        assertEquals(2, lines.size(), lines.toString());
         assertEquals(text, String.join(" ", lines));
     }
 
