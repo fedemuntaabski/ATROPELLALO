@@ -31,6 +31,9 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
     private final List<Enemy> enemies;
     // Enemigos que nacen mientras se recorre la lista (portador)
     private final List<Enemy> pendingEnemies;
+    // Ácido de los escupidores: sigue en el mapa aunque muera el que lo escupió
+    private final List<SpitterZombie.AcidProjectile> acidProjectiles = new ArrayList<>();
+    private final List<SpitterZombie.CorrosivePuddle> acidPuddles = new ArrayList<>();
     private final Random random;
     
     // Sistema de oleadas
@@ -118,7 +121,7 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
         pendingEnemies.clear();
         
         // Actualizar proyectiles y charcos de los Spitters
-        SpitterZombie.updateProjectilesAndPuddles(deltaTime, playerX, playerY, this);
+        updateAcid(deltaTime, playerX, playerY);
         
         // Verificar colisiones con jugador
         checkPlayerCollisions(playerX, playerY);
@@ -425,11 +428,44 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
         }
     }
     
-    /**
-     * Callback cuando el jugador recibe daño de ácido (SpitterZombie).
-     */
     @Override
-    public void onAcidDamage(float damage) {
+    public void onAcidShot(SpitterZombie.AcidProjectile projectile) {
+        acidProjectiles.add(projectile);
+    }
+    
+    private void updateAcid(float deltaTime, float playerX, float playerY) {
+        Iterator<SpitterZombie.AcidProjectile> projectileIterator = acidProjectiles.iterator();
+        while (projectileIterator.hasNext()) {
+            SpitterZombie.AcidProjectile projectile = projectileIterator.next();
+            projectile.update(deltaTime);
+            
+            boolean hitPlayer = Math.hypot(projectile.x - playerX, projectile.y - playerY) < 20;
+            if (hitPlayer) {
+                damagePlayerWithAcid(projectile.damage);
+            }
+            // Al impactar o expirar deja un charco
+            if (hitPlayer || projectile.isExpired()) {
+                acidPuddles.add(new SpitterZombie.CorrosivePuddle(projectile.x, projectile.y));
+                projectileIterator.remove();
+            }
+        }
+        
+        Iterator<SpitterZombie.CorrosivePuddle> puddleIterator = acidPuddles.iterator();
+        while (puddleIterator.hasNext()) {
+            SpitterZombie.CorrosivePuddle puddle = puddleIterator.next();
+            puddle.update(deltaTime);
+            
+            // Daño continuo mientras el jugador pisa el charco
+            if (puddle.containsPoint(playerX, playerY)) {
+                damagePlayerWithAcid(GameConfig.SPITTER_PUDDLE_DAMAGE * deltaTime);
+            }
+            if (puddle.isExpired()) {
+                puddleIterator.remove();
+            }
+        }
+    }
+    
+    private void damagePlayerWithAcid(float damage) {
         if (player != null && player.isAlive()) {
             player.damage(damage);
             LOGGER.fine("Jugador dañado por ácido: " + damage);
@@ -584,8 +620,13 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
      * @param g2d Contexto gráfico
      */
     public void render(Graphics2D g2d) {
-        // Renderizar proyectiles y charcos de los Spitters (debajo de los enemigos)
-        SpitterZombie.renderProjectilesAndPuddles(g2d);
+        // El ácido se dibuja debajo de los enemigos, los charcos primero
+        for (SpitterZombie.CorrosivePuddle puddle : acidPuddles) {
+            puddle.render(g2d);
+        }
+        for (SpitterZombie.AcidProjectile projectile : acidProjectiles) {
+            projectile.render(g2d);
+        }
         
         // Renderizar enemigos
         for (Enemy enemy : enemies) {

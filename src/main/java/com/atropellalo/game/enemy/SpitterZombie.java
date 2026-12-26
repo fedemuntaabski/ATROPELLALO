@@ -9,9 +9,6 @@ import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 import javax.imageio.ImageIO;
 
 /**
@@ -42,11 +39,7 @@ public class SpitterZombie extends Enemy {
     private final float projectileSpeed;
     private final float projectileDamage;
     
-    // Listas de proyectiles y charcos activos (gestionados externamente)
-    private static final List<AcidProjectile> projectiles = new ArrayList<>();
-    private static final List<CorrosivePuddle> puddles = new ArrayList<>();
-    
-    // Callback para daño al jugador
+    // Callback para los disparos
     private SpitterCallback callback;
     
     // Colores del escupidor
@@ -56,10 +49,10 @@ public class SpitterZombie extends Enemy {
     private static final Color EYE_COLOR = new Color(255, 255, 100);     // Ojos amarillentos
     
     /**
-     * Interface para notificar daño al jugador.
+     * Recibe los disparos del escupidor. Los proyectiles y charcos son de quien los recibe.
      */
     public interface SpitterCallback {
-        void onAcidDamage(float damage);
+        void onAcidShot(AcidProjectile projectile);
     }
     
     /**
@@ -128,7 +121,7 @@ public class SpitterZombie extends Enemy {
     }
     
     /**
-     * Establece el callback para daño al jugador.
+     * Establece el callback para los disparos.
      */
     public void setCallback(SpitterCallback callback) {
         this.callback = callback;
@@ -200,89 +193,13 @@ public class SpitterZombie extends Enemy {
         float dy = targetY - getCenterY();
         float len = (float) Math.sqrt(dx * dx + dy * dy);
         
-        if (len > 0) {
+        if (len > 0 && callback != null) {
             float vx = (dx / len) * projectileSpeed;
             float vy = (dy / len) * projectileSpeed;
             
-            AcidProjectile projectile = new AcidProjectile(
-                getCenterX(), getCenterY(), vx, vy, projectileDamage);
-            projectile.setCallback(callback);
-            projectiles.add(projectile);
+            callback.onAcidShot(new AcidProjectile(
+                getCenterX(), getCenterY(), vx, vy, projectileDamage));
         }
-    }
-    
-    /**
-     * Actualiza todos los proyectiles y charcos (llamar desde EnemyManager).
-     */
-    public static void updateProjectilesAndPuddles(float deltaTime, float playerX, float playerY, SpitterCallback callback) {
-        // Actualizar proyectiles
-        Iterator<AcidProjectile> projIterator = projectiles.iterator();
-        while (projIterator.hasNext()) {
-            AcidProjectile proj = projIterator.next();
-            proj.update(deltaTime);
-            
-            // Verificar impacto con jugador
-            float dx = proj.x - playerX;
-            float dy = proj.y - playerY;
-            float distance = (float) Math.sqrt(dx * dx + dy * dy);
-            
-            if (distance < 20) {
-                // Impacto con jugador
-                if (callback != null) {
-                    callback.onAcidDamage(proj.damage);
-                }
-                // Crear charco en posición del jugador
-                puddles.add(new CorrosivePuddle(proj.x, proj.y));
-                projIterator.remove();
-            } else if (proj.isExpired()) {
-                // Proyectil expiró - crear charco
-                puddles.add(new CorrosivePuddle(proj.x, proj.y));
-                projIterator.remove();
-            }
-        }
-        
-        // Actualizar charcos
-        Iterator<CorrosivePuddle> puddleIterator = puddles.iterator();
-        while (puddleIterator.hasNext()) {
-            CorrosivePuddle puddle = puddleIterator.next();
-            puddle.update(deltaTime);
-            
-            // Verificar si el jugador está en el charco
-            if (puddle.containsPoint(playerX, playerY)) {
-                if (puddle.canDamage()) {
-                    if (callback != null) {
-                        callback.onAcidDamage(GameConfig.SPITTER_PUDDLE_DAMAGE * deltaTime);
-                    }
-                }
-            }
-            
-            if (puddle.isExpired()) {
-                puddleIterator.remove();
-            }
-        }
-    }
-    
-    /**
-     * Renderiza todos los proyectiles y charcos.
-     */
-    public static void renderProjectilesAndPuddles(Graphics2D g2d) {
-        // Renderizar charcos primero (bajo los enemigos)
-        for (CorrosivePuddle puddle : puddles) {
-            puddle.render(g2d);
-        }
-        
-        // Renderizar proyectiles
-        for (AcidProjectile proj : projectiles) {
-            proj.render(g2d);
-        }
-    }
-    
-    /**
-     * Limpia todos los proyectiles y charcos.
-     */
-    public static void clearAll() {
-        projectiles.clear();
-        puddles.clear();
     }
     
     @Override
@@ -374,7 +291,6 @@ public class SpitterZombie extends Enemy {
         float vx, vy;
         float damage;
         float lifetime;
-        private SpitterCallback callback;
         
         private static final float MAX_LIFETIME = 3.0f;
         private static final int SIZE = 10;
@@ -386,10 +302,6 @@ public class SpitterZombie extends Enemy {
             this.vy = vy;
             this.damage = damage;
             this.lifetime = 0;
-        }
-        
-        public void setCallback(SpitterCallback callback) {
-            this.callback = callback;
         }
         
         public void update(float deltaTime) {
@@ -450,10 +362,6 @@ public class SpitterZombie extends Enemy {
         
         public boolean isExpired() {
             return lifetime >= duration;
-        }
-        
-        public boolean canDamage() {
-            return true; // Daño continuo
         }
         
         public boolean containsPoint(float px, float py) {

@@ -1,6 +1,7 @@
 package com.atropellalo.game.enemy;
 
 import com.atropellalo.game.config.GameConfig;
+import com.atropellalo.game.entity.Player;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
@@ -9,6 +10,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EnemyManagerTest {
 
@@ -53,6 +55,35 @@ class EnemyManagerTest {
         weights.put(EnemyType.EXPLOSIVE, GameConfig.EXPLOSIVE_ZOMBIE_SPAWN_CHANCE);
 
         assertFrequenciesMatch(1, weights);
+    }
+
+    @Test
+    void elAcidoDañaEnSuPartidaPeroNoPasaALaSiguiente() {
+        Player first = new Player(668, 484);
+        EnemyManager firstGame = managerWithoutSpawn(first);
+        SpitterZombie spitter = new SpitterZombie(500, 500);
+        spitter.setCallback(firstGame);
+        firstGame.getEnemies().add(spitter);
+        run(firstGame, first, 6);
+        assertTrue(first.getHealth() < first.getMaxHealth(), "el escupidor no llegó a dañar");
+
+        Player second = new Player(668, 484);
+        run(managerWithoutSpawn(second), second, 2);
+
+        assertEquals(second.getMaxHealth(), second.getHealth());
+    }
+
+    private static EnemyManager managerWithoutSpawn(Player player) {
+        EnemyManager manager = new EnemyManager();
+        manager.setSpawnEnabled(false);
+        manager.setPlayer(player);
+        return manager;
+    }
+
+    private static void run(EnemyManager manager, Player player, int seconds) {
+        for (int frame = 0; frame < seconds * 20; frame++) {
+            manager.update(0.05f, player.getCenterX(), player.getCenterY());
+        }
     }
 
     private static void assertFrequenciesMatch(int wave, Map<EnemyType, Integer> weights) {
