@@ -4,25 +4,22 @@ import com.atropellalo.game.debug.DebugManager;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Maneja la entrada del teclado para el control del jugador.
- * Captura las teclas WASD para movimiento.
+ * Captura WASD y las flechas para movimiento.
  */
 public class InputHandler implements KeyListener {
     
-    private boolean wPressed;
-    private boolean aPressed;
-    private boolean sPressed;
-    private boolean dPressed;
-    private DebugManager debugManager;
+    private static final Set<Integer> MOVEMENT_KEYS = Set.of(
+        KeyEvent.VK_W, KeyEvent.VK_A, KeyEvent.VK_S, KeyEvent.VK_D,
+        KeyEvent.VK_UP, KeyEvent.VK_LEFT, KeyEvent.VK_DOWN, KeyEvent.VK_RIGHT);
     
-    public InputHandler() {
-        this.wPressed = false;
-        this.aPressed = false;
-        this.sPressed = false;
-        this.dPressed = false;
-    }
+    // Cada tecla por separado: soltar una flecha no suelta la letra equivalente
+    private final Set<Integer> pressedKeys = new HashSet<>();
+    private DebugManager debugManager;
     
     /**
      * Establece el DebugManager para verificar si la consola está activa.
@@ -45,41 +42,23 @@ public class InputHandler implements KeyListener {
             return;
         }
         
-        switch (key) {
-            case KeyEvent.VK_W:
-                wPressed = true;
-                break;
-            case KeyEvent.VK_A:
-                aPressed = true;
-                break;
-            case KeyEvent.VK_S:
-                sPressed = true;
-                break;
-            case KeyEvent.VK_D:
-                dPressed = true;
-                break;
+        if (MOVEMENT_KEYS.contains(key)) {
+            pressedKeys.add(key);
         }
     }
     
     @Override
     public void keyReleased(KeyEvent e) {
-        int key = e.getKeyCode();
-        
         // Siempre procesar keyReleased para evitar que las teclas se queden "pegadas"
-        switch (key) {
-            case KeyEvent.VK_W:
-                wPressed = false;
-                break;
-            case KeyEvent.VK_A:
-                aPressed = false;
-                break;
-            case KeyEvent.VK_S:
-                sPressed = false;
-                break;
-            case KeyEvent.VK_D:
-                dPressed = false;
-                break;
-        }
+        pressedKeys.remove(e.getKeyCode());
+    }
+    
+    /**
+     * Suelta todas las teclas. Se usa cuando el panel deja de recibir el teclado,
+     * porque entonces los keyReleased no llegan.
+     */
+    public void releaseAll() {
+        pressedKeys.clear();
     }
     
     @Override
@@ -93,8 +72,8 @@ public class InputHandler implements KeyListener {
      */
     public int getHorizontalDirection() {
         int direction = 0;
-        if (aPressed) direction -= 1;
-        if (dPressed) direction += 1;
+        if (isPressed(KeyEvent.VK_A, KeyEvent.VK_LEFT)) direction -= 1;
+        if (isPressed(KeyEvent.VK_D, KeyEvent.VK_RIGHT)) direction += 1;
         return direction;
     }
     
@@ -104,8 +83,12 @@ public class InputHandler implements KeyListener {
      */
     public int getVerticalDirection() {
         int direction = 0;
-        if (wPressed) direction -= 1;
-        if (sPressed) direction += 1;
+        if (isPressed(KeyEvent.VK_W, KeyEvent.VK_UP)) direction -= 1;
+        if (isPressed(KeyEvent.VK_S, KeyEvent.VK_DOWN)) direction += 1;
         return direction;
+    }
+    
+    private boolean isPressed(int letter, int arrow) {
+        return pressedKeys.contains(letter) || pressedKeys.contains(arrow);
     }
 }

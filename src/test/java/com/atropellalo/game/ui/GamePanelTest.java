@@ -9,7 +9,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.SwingUtilities;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
@@ -111,6 +114,48 @@ class GamePanelTest {
             assertTrue(panel.isPaused());
             assertFalse(enemyMoved.get());
         });
+    }
+
+    @Test
+    void alPerderElFocoSeSueltanLasTeclas() throws Exception {
+        onEdt(() -> {
+            holdDown(KeyEvent.VK_D);
+
+            for (FocusListener listener : panel.getFocusListeners()) {
+                listener.focusLost(new FocusEvent(panel, FocusEvent.FOCUS_LOST));
+            }
+
+            assertTruckStaysStill();
+        });
+    }
+
+    @Test
+    void alAbrirLasOpcionesSeSueltanLasTeclas() throws Exception {
+        onEdt(() -> {
+            holdDown(KeyEvent.VK_D);
+            press(KeyEvent.VK_ESCAPE);
+            press(KeyEvent.VK_DOWN);
+            press(KeyEvent.VK_ENTER); // Opciones: otro panel pasa a recibir el teclado
+
+            panel.reopenPauseMenu();
+            press(KeyEvent.VK_ESCAPE);
+
+            assertTruckStaysStill();
+        });
+    }
+
+    // El evento llega a todos los listeners del panel, como lo entrega Swing
+    private void holdDown(int keyCode) {
+        KeyEvent event = new KeyEvent(panel, KeyEvent.KEY_PRESSED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED);
+        for (KeyListener listener : panel.getKeyListeners()) {
+            listener.keyPressed(event);
+        }
+    }
+
+    private void assertTruckStaysStill() {
+        float before = panel.getPlayer().getX();
+        panel.update(0.05f);
+        assertEquals(before, panel.getPlayer().getX());
     }
 
     private void press(int keyCode) {

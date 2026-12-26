@@ -23,6 +23,8 @@ import javax.imageio.ImageIO;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.image.BufferedImage;
@@ -82,6 +84,14 @@ public class GamePanel extends JPanel implements KeyListener {
         
         // Deshabilitar navegación por TAB para que la consola pueda usarlo
         setFocusTraversalKeysEnabled(false);
+        
+        // Sin foco no llegan los keyReleased y el camión quedaría andando solo
+        addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                inputHandler.releaseAll();
+            }
+        });
         
         loadMapImage();
         initializeDebugSystem();
@@ -402,6 +412,7 @@ public class GamePanel extends JPanel implements KeyListener {
     private void showOptionsFromPause() {
         LOGGER.info("Abriendo opciones desde menú de pausa...");
         pauseMenu.hide();
+        inputHandler.releaseAll();
         if (optionsCallback != null) {
             optionsCallback.run();
         }
