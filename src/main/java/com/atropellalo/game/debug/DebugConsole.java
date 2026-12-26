@@ -6,12 +6,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 /**
  * Consola de comandos para debugging en tiempo real.
  * Permite ejecutar comandos para modificar el estado del juego.
  */
 public class DebugConsole {
+    
+    private static final Logger LOGGER = Logger.getLogger(DebugConsole.class.getName());
     
     private static final int MAX_HISTORY = 100;
     private static final Font CONSOLE_FONT = new Font("Monospaced", Font.PLAIN, 12);
@@ -165,8 +168,7 @@ public class DebugConsole {
         
         int keyCode = e.getKeyCode();
         
-        // Debug: imprimir keyCode
-        System.out.println("DebugConsole - KeyCode: " + keyCode + " (" + KeyEvent.getKeyText(keyCode) + ")");
+        LOGGER.fine(() -> "Tecla en la consola: " + KeyEvent.getKeyText(keyCode));
         
         switch (keyCode) {
             case KeyEvent.VK_ENTER:
@@ -278,16 +280,16 @@ public class DebugConsole {
             autocompleteCandidates.sort(String::compareTo);
             
             if (autocompleteCandidates.isEmpty()) {
-                System.out.println("No autocomplete candidates found for: '" + input + "'");
+                LOGGER.fine("Sin comandos que empiecen con: " + input);
                 return;
             }
             
-            System.out.println("Autocomplete candidates: " + autocompleteCandidates);
+            LOGGER.fine("Comandos posibles: " + autocompleteCandidates);
             autocompleteIndex = 0;
         } else {
             // Ciclar entre candidatos
             autocompleteIndex = (autocompleteIndex + 1) % autocompleteCandidates.size();
-            System.out.println("Cycling to candidate: " + autocompleteCandidates.get(autocompleteIndex));
+            LOGGER.fine("Siguiente comando: " + autocompleteCandidates.get(autocompleteIndex));
         }
         
         // Aplicar autocompletado
