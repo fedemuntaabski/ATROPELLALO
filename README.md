@@ -1,6 +1,6 @@
 # Atropellalo
 
-> El juego sigue en [La Combinada](https://github.com/fedemuntaabski/LACOMBINADA), hecho de nuevo en Godot: [se juega en el navegador](https://fedemuntaabski.github.io/LACOMBINADA/). Esta es la versión original en Java y ya no se actualiza.
+> El juego sigue en [La Combinada](https://github.com/fedemuntaabski/LACOMBINADA), hecho de nuevo en Godot. Esta es la versión original en Java y ya no se actualiza.
 
 Juego de supervivencia contra oleadas de zombies, hecho en Java con Swing. Manejás una camioneta en un estacionamiento, las armas disparan solas y en cada nivel elegís una mejora.
 
