@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,6 +73,21 @@ class GamePanelTest {
             assertEquals(1, pauseMenus(panel.getMouseListeners()));
             assertEquals(1, pauseMenus(panel.getMouseMotionListeners()));
             assertEquals(1, pauseMenus(panel.getMouseWheelListeners()));
+        });
+    }
+
+    @Test
+    void cadaNivelGanadoPermiteElegirUnaMejora() throws Exception {
+        onEdt(() -> {
+            for (int level = 0; level < 2; level++) {
+                panel.getPlayer().addXP(panel.getPlayer().getXpToNextLevel() - panel.getPlayer().getCurrentXP());
+            }
+
+            press(KeyEvent.VK_ENTER);
+            assertTrue(panel.isPaused(), "falta elegir la segunda mejora");
+
+            press(KeyEvent.VK_ENTER);
+            assertFalse(panel.isPaused());
         });
     }
 

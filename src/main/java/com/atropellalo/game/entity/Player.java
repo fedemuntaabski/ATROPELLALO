@@ -376,12 +376,12 @@ public class Player {
     public boolean addXP(int amount) {
         currentXP += amount;
         
-        if (currentXP >= xpToNextLevel) {
+        boolean leveledUp = false;
+        while (currentXP >= xpToNextLevel) {
             levelUp();
-            return true;
+            leveledUp = true;
         }
-        
-        return false;
+        return leveledUp;
     }
     
     /**

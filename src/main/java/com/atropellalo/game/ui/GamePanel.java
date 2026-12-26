@@ -27,6 +27,8 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -65,6 +67,8 @@ public class GamePanel extends JPanel implements KeyListener {
     // Sistema de mejoras
     private UpgradeManager upgradeManager;
     private UpgradeMenu upgradeMenu;
+    // Niveles ganados que todavía no eligieron mejora
+    private final Deque<Integer> pendingLevelUps = new ArrayDeque<>();
     
     // Menú de pausa: uno solo por panel, para no acumular listeners al reiniciar
     private PauseMenu pauseMenu;
@@ -165,6 +169,7 @@ public class GamePanel extends JPanel implements KeyListener {
         
         // La partida nueva empieza con el menú de pausa cerrado
         pauseMenu.hide();
+        pendingLevelUps.clear();
         
         paused = false;
         pausedByMenu = false;
@@ -320,11 +325,17 @@ public class GamePanel extends JPanel implements KeyListener {
         // Detener sonidos DESPUÉS de pausar
         SoundManager.getInstance().stopAllSounds();
         
-        // Generar opciones de mejora
+        pendingLevelUps.add(newLevel);
+        if (!upgradeMenu.isVisible()) {
+            showNextUpgradeMenu();
+        }
+    }
+    
+    private void showNextUpgradeMenu() {
+        int level = pendingLevelUps.remove();
+        // Las opciones se generan recién ahora: dependen de la mejora elegida antes
         List<UpgradeOption> options = upgradeManager.generateOptions(player, weaponManager);
-        
-        // Mostrar menú de mejoras
-        upgradeMenu.show(options, newLevel);
+        upgradeMenu.show(options, level);
     }
     
     /**
@@ -342,8 +353,12 @@ public class GamePanel extends JPanel implements KeyListener {
             LOGGER.warning("Error al aplicar mejora");
         }
         
-        // Reanudar el juego
-        paused = false;
+        if (pendingLevelUps.isEmpty()) {
+            // Reanudar el juego
+            paused = false;
+        } else {
+            showNextUpgradeMenu();
+        }
     }
     
     /**
@@ -428,6 +443,10 @@ public class GamePanel extends JPanel implements KeyListener {
      */
     public interface MainMenuCallback {
         void onReturnToMenu();
+    }
+    
+    Player getPlayer() {
+        return player;
     }
     
     EnemyManager getEnemyManager() {
