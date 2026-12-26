@@ -145,7 +145,11 @@ public abstract class Enemy {
         // Actualizar estado de animación basado en movimiento
         updateAnimationState(deltaTime, oldX, oldY, playerX, playerY);
         
-        // Limitar al mundo
+        clampToWorld();
+    }
+    
+    /** Mantiene dentro del mapa al enemigo, cuyas x, y son su esquina superior izquierda. */
+    protected void clampToWorld() {
         x = Math.max(0, Math.min(x, GameConfig.WORLD_WIDTH - size));
         y = Math.max(0, Math.min(y, GameConfig.WORLD_HEIGHT - size));
     }

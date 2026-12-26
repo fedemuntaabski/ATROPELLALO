@@ -177,9 +177,7 @@ public class SpitterZombie extends Enemy {
             y = oldY;
         }
         
-        // Limitar al mundo
-        x = Math.max(0, Math.min(x, GameConfig.WORLD_WIDTH - size));
-        y = Math.max(0, Math.min(y, GameConfig.WORLD_HEIGHT - size));
+        clampToWorld();
         
         // Actualizar animación
         updateAnimationState(deltaTime, oldX, oldY, playerX, playerY);

@@ -138,8 +138,8 @@ public class InfectorBoss extends Enemy {
         }
         
         // Calcular distancia al jugador
-        float dx = playerX - x;
-        float dy = playerY - y;
+        float dx = playerX - getCenterX();
+        float dy = playerY - getCenterY();
         float distanceToPlayer = (float) Math.sqrt(dx * dx + dy * dy);
         
         // Actualizar rotación hacia el jugador
@@ -169,6 +169,8 @@ public class InfectorBoss extends Enemy {
             default:
                 break;
         }
+        
+        clampToWorld();
     }
     
     /**
@@ -327,8 +329,8 @@ public class InfectorBoss extends Enemy {
         // Renderizar pozas tóxicas primero (debajo del jefe)
         renderToxicPools(g2d);
         
-        int renderX = (int) x - size / 2;
-        int renderY = (int) y - size / 2;
+        int renderX = (int) x;
+        int renderY = (int) y;
         
         // Renderizar efecto de muerte
         if (currentState == BossState.DYING) {
@@ -430,22 +432,25 @@ public class InfectorBoss extends Enemy {
         // Varias capas de nube con diferentes transparencias
         float cloudRadius = GameConfig.INFECTOR_TOXIC_CLOUD_RADIUS;
         
+        float centerX = getCenterX();
+        float centerY = getCenterY();
+        
         // Capa exterior difusa
         g2d.setColor(new Color(100, 200, 50, 30));
-        g2d.fillOval((int) (x - cloudRadius), (int) (y - cloudRadius),
+        g2d.fillOval((int) (centerX - cloudRadius), (int) (centerY - cloudRadius),
                     (int) (cloudRadius * 2), (int) (cloudRadius * 2));
         
         // Capa interior más concentrada
         g2d.setColor(new Color(100, 200, 50, 50));
-        g2d.fillOval((int) (x - cloudRadius * 0.7f), (int) (y - cloudRadius * 0.7f),
+        g2d.fillOval((int) (centerX - cloudRadius * 0.7f), (int) (centerY - cloudRadius * 0.7f),
                     (int) (cloudRadius * 1.4f), (int) (cloudRadius * 1.4f));
         
         // Partículas de humo flotantes
         g2d.setColor(new Color(80, 180, 40, 80));
         for (int i = 0; i < 5; i++) {
             float angle = (float) (System.currentTimeMillis() / 1000.0 + i * Math.PI / 2.5);
-            float particleX = x + (float) Math.cos(angle) * cloudRadius * 0.5f;
-            float particleY = y + (float) Math.sin(angle) * cloudRadius * 0.5f;
+            float particleX = centerX + (float) Math.cos(angle) * cloudRadius * 0.5f;
+            float particleY = centerY + (float) Math.sin(angle) * cloudRadius * 0.5f;
             g2d.fillOval((int) particleX - 8, (int) particleY - 8, 16, 16);
         }
     }
@@ -460,13 +465,15 @@ public class InfectorBoss extends Enemy {
         
         // Onda de expansión tóxica
         g2d.setColor(new Color(80, 200, 40, Math.max(0, alpha)));
-        g2d.fillOval((int) x - currentRadius, (int) y - currentRadius,
+        int centerX = (int) getCenterX();
+        int centerY = (int) getCenterY();
+        g2d.fillOval(centerX - currentRadius, centerY - currentRadius,
                     currentRadius * 2, currentRadius * 2);
         
         // Borde brillante
         g2d.setColor(new Color(150, 255, 50, Math.max(0, alpha / 2)));
         g2d.setStroke(new BasicStroke(5));
-        g2d.drawOval((int) x - currentRadius, (int) y - currentRadius,
+        g2d.drawOval(centerX - currentRadius, centerY - currentRadius,
                     currentRadius * 2, currentRadius * 2);
     }
     

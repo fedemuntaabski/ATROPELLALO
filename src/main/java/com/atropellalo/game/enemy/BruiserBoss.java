@@ -136,8 +136,8 @@ public class BruiserBoss extends Enemy {
         }
         
         // Calcular distancia al jugador
-        float dx = playerX - x;
-        float dy = playerY - y;
+        float dx = playerX - getCenterX();
+        float dy = playerY - getCenterY();
         float distanceToPlayer = (float) Math.sqrt(dx * dx + dy * dy);
         
         // Actualizar rotación hacia el jugador
@@ -162,6 +162,8 @@ public class BruiserBoss extends Enemy {
                 handleCooldownState(deltaTime);
                 break;
         }
+        
+        clampToWorld();
     }
     
     /**
@@ -256,8 +258,8 @@ public class BruiserBoss extends Enemy {
         y += chargeDirectionY * GameConfig.BRUISER_CHARGE_SPEED * deltaTime;
         
         // Verificar colisión con jugador durante carga
-        float dx = playerX - x;
-        float dy = playerY - y;
+        float dx = playerX - getCenterX();
+        float dy = playerY - getCenterY();
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
         
         if (distance < size && damageCallback != null) {
@@ -332,8 +334,8 @@ public class BruiserBoss extends Enemy {
     
     @Override
     public void render(Graphics2D g2d) {
-        int renderX = (int) x - size / 2;
-        int renderY = (int) y - size / 2;
+        int renderX = (int) x;
+        int renderY = (int) y;
         
         if (currentState == BossState.EARTHQUAKE) {
             renderEarthquakeEffect(g2d);
@@ -422,12 +424,14 @@ public class BruiserBoss extends Enemy {
         
         g2d.setColor(new Color(139, 90, 43, Math.max(0, alpha)));
         g2d.setStroke(new BasicStroke(8));
-        g2d.drawOval((int) x - currentRadius, (int) y - currentRadius, 
+        int centerX = (int) getCenterX();
+        int centerY = (int) getCenterY();
+        g2d.drawOval(centerX - currentRadius, centerY - currentRadius, 
                      currentRadius * 2, currentRadius * 2);
         
         // Círculo interno más sólido
         g2d.setColor(new Color(139, 90, 43, Math.max(0, alpha / 2)));
-        g2d.fillOval((int) x - currentRadius / 2, (int) y - currentRadius / 2,
+        g2d.fillOval(centerX - currentRadius / 2, centerY - currentRadius / 2,
                      currentRadius, currentRadius);
     }
     
