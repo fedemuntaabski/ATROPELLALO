@@ -196,7 +196,7 @@ public class SpitterZombie extends Enemy {
             float vy = (dy / len) * projectileSpeed;
             
             callback.onAcidShot(new AcidProjectile(
-                getCenterX(), getCenterY(), vx, vy, projectileDamage));
+                getCenterX(), getCenterY(), vx, vy, boosted(projectileDamage)));
         }
     }
     

@@ -109,6 +109,7 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
         
         // Actualizar cada enemigo
         for (Enemy enemy : enemies) {
+            enemy.updateBuff(deltaTime);
             enemy.update(deltaTime, playerX, playerY);
             
             // Actualizar contexto de explosivos

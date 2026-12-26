@@ -12,7 +12,7 @@ import java.util.Map;
  * Clase abstracta base para todos los enemigos.
  * Implementa comportamiento de persecución hacia el jugador con A* pathfinding.
  */
-public abstract class Enemy {
+public abstract class Enemy implements BuffableEnemy {
     
     protected float x;
     protected float y;
@@ -24,6 +24,11 @@ public abstract class Enemy {
     protected boolean alive;
     protected float damageCooldown;
     protected float xpMultiplier;
+    
+    // Aumento temporal del aura de un potenciador
+    private final float baseSpeed;
+    private float damageBoost = 1.0f;
+    private float buffTimer;
     
     // Sistema de animaciones
     protected Map<AnimationState, Animation> animations;
@@ -85,6 +90,7 @@ public abstract class Enemy {
         this.health = health * healthScale;
         this.maxHealth = health * healthScale;
         this.speed = speed * speedScale;
+        this.baseSpeed = this.speed;
         this.size = size;
         this.damage = damage * damageScale;
         this.alive = true;
@@ -303,6 +309,33 @@ public abstract class Enemy {
         }
     }
     
+    @Override
+    public void applyBuff(float speedBonus, float damageBonus, float duration) {
+        // Siempre sobre los valores originales: repetirlo o sumar potenciadores no acumula
+        speed = baseSpeed * (1 + speedBonus);
+        damageBoost = 1 + damageBonus;
+        buffTimer = duration;
+    }
+    
+    /**
+     * Descuenta el tiempo del aumento y, al agotarse, restaura los valores originales.
+     * Lo llama EnemyManager, porque las subclases redefinen update().
+     */
+    void updateBuff(float deltaTime) {
+        if (buffTimer > 0) {
+            buffTimer -= deltaTime;
+            if (buffTimer <= 0) {
+                speed = baseSpeed;
+                damageBoost = 1.0f;
+            }
+        }
+    }
+    
+    /** Daño de un ataque, contando el aumento vigente. */
+    protected float boosted(float attackDamage) {
+        return attackDamage * damageBoost;
+    }
+    
     /**
      * Verifica si puede hacer daño (cooldown).
      * @return true si puede dañar
@@ -382,7 +415,7 @@ public abstract class Enemy {
     }
     
     public float getDamage() {
-        return damage;
+        return boosted(damage);
     }
     
     public boolean isAlive() {

@@ -174,7 +174,7 @@ public class ExplosiveZombie extends Enemy {
         if (distToPlayer <= explosionRadius && explosionCallback != null) {
             // Daño basado en distancia (más cerca = más daño)
             float damageMultiplier = 1.0f - (distToPlayer / explosionRadius);
-            explosionCallback.onExplosionDamagePlayer(explosionDamage * damageMultiplier);
+            explosionCallback.onExplosionDamagePlayer(boosted(explosionDamage) * damageMultiplier);
         }
         
         // Dañar enemigos cercanos

@@ -155,7 +155,7 @@ public class InfectorBoss extends Enemy {
         // Aplicar daño de nube tóxica si el jugador está cerca
         if (distanceToPlayer <= GameConfig.INFECTOR_TOXIC_CLOUD_RADIUS && 
             toxicCloudTimer <= deltaTime && damageCallback != null) {
-            damageCallback.onBossDamage(GameConfig.INFECTOR_TOXIC_CLOUD_DAMAGE);
+            damageCallback.onBossDamage(boosted(GameConfig.INFECTOR_TOXIC_CLOUD_DAMAGE));
         }
         
         // Actualizar animación según estado
@@ -235,7 +235,7 @@ public class InfectorBoss extends Enemy {
             float distance = (float) Math.sqrt(dx * dx + dy * dy);
             
             if (distance <= pool.radius && pool.canDamage() && damageCallback != null) {
-                damageCallback.onBossDamage(GameConfig.INFECTOR_TOXIC_POOL_DAMAGE);
+                damageCallback.onBossDamage(boosted(GameConfig.INFECTOR_TOXIC_POOL_DAMAGE));
                 pool.resetDamageTimer();
             }
         }
@@ -305,7 +305,7 @@ public class InfectorBoss extends Enemy {
         // Al explotar, aplicar daño en área grande
         if (deathExplosionTimer <= 0) {
             if (distanceToPlayer <= GameConfig.INFECTOR_DEATH_EXPLOSION_RADIUS && damageCallback != null) {
-                damageCallback.onBossDamage(GameConfig.INFECTOR_DEATH_EXPLOSION_DAMAGE);
+                damageCallback.onBossDamage(boosted(GameConfig.INFECTOR_DEATH_EXPLOSION_DAMAGE));
             }
             // Marcar como muerto (la salud ya debería ser 0)
         }

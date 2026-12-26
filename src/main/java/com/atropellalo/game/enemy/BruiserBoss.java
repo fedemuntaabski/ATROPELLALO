@@ -266,7 +266,7 @@ public class BruiserBoss extends Enemy {
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
         
         if (distance < size && damageCallback != null) {
-            damageCallback.onBossDamage(GameConfig.BRUISER_CHARGE_DAMAGE);
+            damageCallback.onBossDamage(boosted(GameConfig.BRUISER_CHARGE_DAMAGE));
             // Terminar carga al impactar
             currentState = BossState.COOLDOWN;
             cooldownTimer = 0.8f;
@@ -292,7 +292,7 @@ public class BruiserBoss extends Enemy {
         if (earthquakeAnimTimer <= EARTHQUAKE_ANIM_DURATION / 2 && earthquakeAnimTimer + deltaTime > EARTHQUAKE_ANIM_DURATION / 2) {
             // Aplicar daño si el jugador está en rango
             if (distanceToPlayer <= GameConfig.BRUISER_EARTHQUAKE_RADIUS && damageCallback != null) {
-                damageCallback.onBossDamage(GameConfig.BRUISER_EARTHQUAKE_DAMAGE);
+                damageCallback.onBossDamage(boosted(GameConfig.BRUISER_EARTHQUAKE_DAMAGE));
             }
         }
         

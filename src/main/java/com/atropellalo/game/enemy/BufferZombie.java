@@ -186,22 +186,9 @@ public class BufferZombie extends Enemy {
             if (enemy != this && enemy.isAlive()) {
                 float dist = distanceToEnemy(enemy);
                 if (dist <= auraRadius) {
-                    // Aplicar buff temporal
-                    applyBuff(enemy);
+                    enemy.applyBuff(speedBonus, damageBonus, GameConfig.BUFFER_BUFF_DURATION);
                 }
             }
-        }
-    }
-    
-    /**
-     * Aplica un buff temporal a un enemigo.
-     */
-    private void applyBuff(Enemy enemy) {
-        // El sistema de buff usa multiplicadores temporales
-        // Implementamos un sistema simple donde el buff se aplica cada pulso
-        // Los enemigos tienen buffed flag que dura buffDuration
-        if (enemy instanceof BuffableEnemy buffableEnemy) {
-            buffableEnemy.applyBuff(speedBonus, damageBonus, GameConfig.BUFFER_BUFF_DURATION);
         }
     }
     
@@ -333,13 +320,5 @@ public class BufferZombie extends Enemy {
     @Override
     public EnemyType getType() {
         return EnemyType.BUFFER;
-    }
-    
-    /**
-     * Interface para enemigos que pueden recibir buffs.
-     * Los enemigos base no la implementan, pero puede extenderse.
-     */
-    public interface BuffableEnemy {
-        void applyBuff(float speedBonus, float damageBonus, float duration);
     }
 }
