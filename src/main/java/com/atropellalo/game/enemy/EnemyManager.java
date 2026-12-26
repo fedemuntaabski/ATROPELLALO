@@ -164,7 +164,7 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
     
     /**
      * Inicia la siguiente oleada.
-     * En oleadas especiales (10, 20) genera jefes.
+     * En las oleadas 5 y 10 aparece un jefe.
      */
     private void startNextWave() {
         currentWave++;

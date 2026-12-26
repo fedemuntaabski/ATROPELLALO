@@ -16,8 +16,8 @@ public enum EnemyType {
     BUFFER,
     /** Zombie portador - Libera zombies rápidos al morir */
     BROOD_CARRIER,
-    /** JEFE - El Aplastador (Oleada 10) - Tanque con golpe de terremoto y carga */
+    /** JEFE - El Aplastador (Oleada 5) - Tanque con golpe de terremoto y carga */
     BOSS_BRUISER,
-    /** JEFE - El Infectador (Oleada 20) - Control de zonas con nubes tóxicas */
+    /** JEFE - El Infectador (Oleada 10) - Control de zonas con nubes tóxicas */
     BOSS_INFECTOR
 }

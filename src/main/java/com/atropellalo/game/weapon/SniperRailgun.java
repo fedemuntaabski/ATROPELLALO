@@ -15,7 +15,7 @@ import java.util.List;
  * 
  * Características:
  * - Daño muy alto (one-shot a mayoría de enemigos normales)
- * - Penetración: atraviesa 2-3 objetivos en línea recta
+ * - Penetración: atraviesa varios objetivos en línea recta
  * - Cadencia muy baja (requiere precisión en el momento)
  * - Rango muy largo
  * 

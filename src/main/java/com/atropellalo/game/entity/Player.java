@@ -393,7 +393,7 @@ public class Player {
      * La hitbox rota alrededor del centro del sprite visual.
      */
     private void updateHitbox() {
-        // Centro basado en el sprite visual (32x32)
+        // Mismo centro que se usa para dibujar el sprite
         float centerX = getHitboxCenterX();
         float centerY = getHitboxCenterY();
         

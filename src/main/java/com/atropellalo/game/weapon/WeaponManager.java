@@ -58,7 +58,7 @@ public class WeaponManager {
             
             // Solo procesar lógica de armas si no está pausado
             if (!isPaused) {
-                // Procesar daño continuo (para púas y lanzallamas)
+                // Procesar daño continuo (lanzallamas)
                 weapon.processContinuousDamage(deltaTime, playerX, playerY, enemies);
                 
                 // Intentar disparar automáticamente
@@ -114,7 +114,7 @@ public class WeaponManager {
      * @param playerY Centro Y del jugador
      */
     public void render(Graphics2D g2d, float playerX, float playerY) {
-        // Renderizar efectos de armas (púas, lanzallamas)
+        // Renderizar efectos de armas (lanzallamas)
         for (Weapon weapon : weapons) {
             weapon.render(g2d, playerX, playerY);
         }

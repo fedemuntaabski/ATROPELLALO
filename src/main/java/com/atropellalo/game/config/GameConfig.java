@@ -30,7 +30,7 @@ public final class GameConfig {
     /** Consumo de combustible por segundo mientras se mueve */
     public static final float FUEL_CONSUMPTION_RATE = 2.0f;
     
-    /** Factor de reducción de velocidad cuando no hay combustible (0.7 = 70% de velocidad) */
+    /** Velocidad que se pierde sin combustible (0.7 = queda el 30%) */
     public static final float NO_FUEL_SPEED_PENALTY = 0.7f;
     
     /** Velocidad del jugador en píxeles por segundo */
@@ -382,7 +382,7 @@ public final class GameConfig {
     /** Proyectiles por disparo */
     public static final int SHOTGUN_PROJECTILE_COUNT = 6;
     
-    /** Ángulo de dispersión total (15% de 360 = ~54 grados) */
+    /** Ángulo de dispersión total (grados) */
     public static final float SHOTGUN_SPREAD_ANGLE = 48.0f;
     
     /** Velocidad de los proyectiles */

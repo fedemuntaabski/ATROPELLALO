@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Escopeta - Alto daño, rango corto, 5 proyectiles en área reducida (15%).
+ * Escopeta - Alto daño, rango corto, varios proyectiles en abanico.
  * Dispara múltiples proyectiles con dispersión hacia el enemigo más cercano.
  */
 public class Shotgun extends Weapon {

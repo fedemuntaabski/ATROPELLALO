@@ -11,11 +11,11 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * El Infectador (Infector Boss) - Jefe de la oleada 20.
+ * El Infectador (Infector Boss) - Jefe de la oleada 10.
  * 
  * Un controlador de zonas con ataques de área:
  * - Nube Tóxica: Emite una nube de veneno alrededor que daña al jugador
- * - Bomba Química: Lanza proyectiles que dejan pozas tóxicas en el suelo
+ * - Bomba Química: Deja una poza tóxica donde está el jugador
  * - Explosión Final: Al morir, explota en una nube tóxica masiva
  * 
  * Visual: Zombie hinchado verdoso con ampollas químicas y humo emanando.
@@ -274,8 +274,7 @@ public class InfectorBoss extends Enemy {
             GameConfig.INFECTOR_TOXIC_POOL_DURATION
         ));
         
-        // Aplicar daño inicial de impacto si el jugador está en el área
-        // El daño se aplica automáticamente por la poza
+        // El daño lo aplica la poza en cada actualización
     }
     
     /**

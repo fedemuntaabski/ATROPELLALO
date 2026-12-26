@@ -98,7 +98,7 @@ public abstract class Weapon {
     }
     
     /**
-     * Procesa el daño continuo del arma (para armas como púas o lanzallamas).
+     * Procesa el daño continuo del arma (para armas como el lanzallamas).
      * @param deltaTime Tiempo desde el último frame
      * @param playerX Centro X del jugador
      * @param playerY Centro Y del jugador

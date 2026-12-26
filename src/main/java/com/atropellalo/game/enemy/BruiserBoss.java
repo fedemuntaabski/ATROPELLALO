@@ -9,7 +9,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 /**
- * El Aplastador (Bruiser Boss) - Jefe de la oleada 10.
+ * El Aplastador (Bruiser Boss) - Jefe de la oleada 5.
  * 
  * Un tanque masivo con ataques devastadores:
  * - Golpe de Terremoto: Crea una onda de choque circular que daña al jugador
