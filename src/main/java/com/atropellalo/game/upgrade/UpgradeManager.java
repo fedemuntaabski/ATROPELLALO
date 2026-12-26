@@ -182,47 +182,41 @@ public class UpgradeManager {
             case NEW_WEAPON:
                 return weaponManager.addWeapon(option.getWeaponType());
                 
-            case WEAPON_DAMAGE:
-                return upgradeWeaponStat(weaponManager, option.getWeaponType(), 
-                    w -> w.upgradeDamage(GameConfig.UPGRADE_WEAPON_DAMAGE_FACTOR));
-                
-            case WEAPON_FIRE_RATE:
-                return upgradeWeaponStat(weaponManager, option.getWeaponType(),
-                    w -> w.upgradeFireRate(GameConfig.UPGRADE_WEAPON_FIRE_RATE_FACTOR));
-                
-            case WEAPON_IMPACT_AREA:
-                return upgradeWeaponStat(weaponManager, option.getWeaponType(),
-                    w -> w.upgradeImpactArea(GameConfig.UPGRADE_WEAPON_AREA_FACTOR));
-                
-            case WEAPON_MULTI_TARGET:
-                Weapon multiTargetWeapon = weaponManager.getWeapon(option.getWeaponType());
-                if (multiTargetWeapon != null) {
-                    return multiTargetWeapon.upgradeTargetCount(GameConfig.UPGRADE_WEAPON_TARGET_COUNT);
-                }
-                return false;
-                
-            case WEAPON_CONE_ANGLE:
-                Weapon coneWeapon = weaponManager.getWeapon(option.getWeaponType());
-                if (coneWeapon != null) {
-                    return coneWeapon.upgradeConeAngle(GameConfig.UPGRADE_FLAMETHROWER_CONE_ANGLE);
-                }
-                return false;
-                
             default:
-                return false;
+                return upgradeWeapon(option, weaponManager);
         }
     }
     
     /**
-     * Aplica una mejora a un arma específica.
+     * Aplica una mejora al arma de la opción y, si prospera, le sube el nivel.
      */
-    private boolean upgradeWeaponStat(WeaponManager weaponManager, WeaponType type, 
-                                      java.util.function.Consumer<Weapon> upgrader) {
-        Weapon weapon = weaponManager.getWeapon(type);
-        if (weapon != null) {
-            upgrader.accept(weapon);
-            return true;
+    private boolean upgradeWeapon(UpgradeOption option, WeaponManager weaponManager) {
+        Weapon weapon = weaponManager.getWeapon(option.getWeaponType());
+        if (weapon == null) {
+            return false;
         }
-        return false;
+        
+        boolean applied = switch (option.getType()) {
+            case WEAPON_DAMAGE -> {
+                weapon.upgradeDamage(GameConfig.UPGRADE_WEAPON_DAMAGE_FACTOR);
+                yield true;
+            }
+            case WEAPON_FIRE_RATE -> {
+                weapon.upgradeFireRate(GameConfig.UPGRADE_WEAPON_FIRE_RATE_FACTOR);
+                yield true;
+            }
+            case WEAPON_IMPACT_AREA -> {
+                weapon.upgradeImpactArea(GameConfig.UPGRADE_WEAPON_AREA_FACTOR);
+                yield true;
+            }
+            case WEAPON_MULTI_TARGET -> weapon.upgradeTargetCount(GameConfig.UPGRADE_WEAPON_TARGET_COUNT);
+            case WEAPON_CONE_ANGLE -> weapon.upgradeConeAngle(GameConfig.UPGRADE_FLAMETHROWER_CONE_ANGLE);
+            default -> false;
+        };
+        
+        if (applied) {
+            weapon.upgradeLevel();
+        }
+        return applied;
     }
 }
