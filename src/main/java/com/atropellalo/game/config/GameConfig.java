@@ -585,7 +585,7 @@ public final class GameConfig {
     public static final float INFECTOR_TOXIC_CLOUD_RADIUS = 100.0f;
     
     /** Daño de la nube tóxica en cada tick */
-    public static final float INFECTOR_TOXIC_CLOUD_DAMAGE = 4.0f;
+    public static final float INFECTOR_TOXIC_CLOUD_DAMAGE = 3.0f;
     
     /** Intervalo de tick de la nube tóxica (segundos) */
     public static final float INFECTOR_TOXIC_TICK_RATE = 0.5f;
@@ -597,7 +597,7 @@ public final class GameConfig {
     public static final float INFECTOR_TOXIC_POOL_DURATION = 6.0f;
     
     /** Daño de la poza tóxica en cada tick */
-    public static final float INFECTOR_TOXIC_POOL_DAMAGE = 4.0f;
+    public static final float INFECTOR_TOXIC_POOL_DAMAGE = 3.0f;
     
     /** Cooldown de la bomba química (segundos) */
     public static final float INFECTOR_BOMB_COOLDOWN = 3.0f;
