@@ -513,13 +513,6 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
         while (iterator.hasNext()) {
             Enemy enemy = iterator.next();
             if (!enemy.isAlive()) {
-                // Verificar si es explosivo y ya terminó su animación
-                if (enemy instanceof ExplosiveZombie explosive) {
-                    if (!explosive.hasExploded()) {
-                        continue; // Esperar a que explote
-                    }
-                }
-                
                 // Verificar si es portador y ya hizo burst
                 if (enemy instanceof BroodCarrier carrier) {
                     if (!carrier.hasBurst()) {

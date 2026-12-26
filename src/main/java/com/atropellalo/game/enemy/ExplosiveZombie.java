@@ -33,8 +33,6 @@ public class ExplosiveZombie extends Enemy {
     private static int spriteHeight = 0;
     
     private boolean exploded;
-    private float explosionTimer;
-    private static final float EXPLOSION_DURATION = 0.3f;
     
     // Referencias para la explosión
     private List<Enemy> allEnemies;
@@ -74,7 +72,6 @@ public class ExplosiveZombie extends Enemy {
               GameConfig.EXPLOSIVE_ZOMBIE_DAMAGE,
               healthScale, speedScale, damageScale);
         this.exploded = false;
-        this.explosionTimer = 0;
         
         loadSprite();
         initializeAnimations();
@@ -133,15 +130,6 @@ public class ExplosiveZombie extends Enemy {
         this.playerX = playerX;
         this.playerY = playerY;
         
-        // Si explotó, manejar animación de explosión
-        if (exploded) {
-            explosionTimer += deltaTime;
-            if (explosionTimer >= EXPLOSION_DURATION) {
-                alive = false;
-            }
-            return;
-        }
-        
         super.update(deltaTime, playerX, playerY);
     }
     
@@ -149,7 +137,8 @@ public class ExplosiveZombie extends Enemy {
     public void onDeath() {
         if (!exploded) {
             exploded = true;
-            explosionTimer = 0;
+            // Muere en el acto: la explosión en pantalla la dibuja VisualEffectManager
+            alive = false;
             triggerExplosion();
         }
     }
@@ -272,9 +261,5 @@ public class ExplosiveZombie extends Enemy {
     @Override
     public EnemyType getType() {
         return EnemyType.EXPLOSIVE;
-    }
-    
-    public boolean hasExploded() {
-        return exploded;
     }
 }
