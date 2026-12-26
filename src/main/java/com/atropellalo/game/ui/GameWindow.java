@@ -38,14 +38,15 @@ public class GameWindow extends JFrame {
         containerPanel = new JPanel(cardLayout);
         initializeWindow();
         createPanels();
+        // Los paneles piden 1280x720 de área útil; el marco y el título van por fuera
+        pack();
+        setLocationRelativeTo(null);
     }
     
     private void initializeWindow() {
         setTitle(GAME_TITLE);
-        setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
-        setLocationRelativeTo(null);
         
         // Cargar y establecer el ícono de la ventana
         try {

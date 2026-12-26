@@ -20,6 +20,7 @@ import com.atropellalo.game.weapon.WeaponManager;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import javax.imageio.ImageIO;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -80,6 +81,7 @@ public class GamePanel extends JPanel implements KeyListener {
     private boolean debugCommandsRegistered = false;
     
     public GamePanel() {
+        setPreferredSize(new Dimension(1280, 720));
         setFocusable(true);
         
         // Deshabilitar navegación por TAB para que la consola pueda usarlo

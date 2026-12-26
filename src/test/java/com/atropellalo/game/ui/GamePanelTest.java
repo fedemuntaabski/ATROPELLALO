@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.SwingUtilities;
+import java.awt.Dimension;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.awt.event.KeyEvent;
@@ -46,6 +47,11 @@ class GamePanelTest {
     @AfterEach
     void stopLoop() throws Exception {
         onEdt(panel::stopGameLoop);
+    }
+
+    @Test
+    void elAreaDeJuegoPideMedir1280x720() {
+        assertEquals(new Dimension(1280, 720), panel.getPreferredSize());
     }
 
     @Test
