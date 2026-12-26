@@ -10,6 +10,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -32,12 +33,13 @@ public class UpgradeMenu {
     private static final Font TITLE_FONT = new Font("Arial", Font.BOLD, 36);
     private static final Font LEVEL_FONT = new Font("Arial", Font.BOLD, 24);
     private static final Font OPTION_TITLE_FONT = new Font("Arial", Font.BOLD, 18);
-    private static final Font OPTION_DESC_FONT = new Font("Arial", Font.PLAIN, 14);
+    static final Font OPTION_DESC_FONT = new Font("Arial", Font.PLAIN, 14);
     private static final Font HINT_FONT = new Font("Arial", Font.ITALIC, 14);
     
     // Dimensiones de las tarjetas
     private static final int CARD_WIDTH = 280;
     private static final int CARD_HEIGHT = 150;
+    private static final int MAX_DESCRIPTION_LINES = 2;
     private static final int CARD_SPACING = 30;
     
     private final int screenWidth;
@@ -262,29 +264,10 @@ public class UpgradeMenu {
         g2d.setFont(OPTION_DESC_FONT);
         g2d.setColor(DESC_COLOR);
         fm = g2d.getFontMetrics();
-        String desc = option.getDescription();
-        int descWidth = fm.stringWidth(desc);
-        
-        // Dividir descripción en líneas si es necesario
-        if (descWidth > CARD_WIDTH - 20) {
-            String[] words = desc.split(" ");
-            StringBuilder line1 = new StringBuilder();
-            StringBuilder line2 = new StringBuilder();
-            
-            for (String word : words) {
-                if (fm.stringWidth(line1.toString() + word + " ") < CARD_WIDTH - 20) {
-                    line1.append(word).append(" ");
-                } else {
-                    line2.append(word).append(" ");
-                }
-            }
-            
-            g2d.drawString(line1.toString().trim(), 
-                x + (CARD_WIDTH - fm.stringWidth(line1.toString().trim())) / 2, y + 100);
-            g2d.drawString(line2.toString().trim(), 
-                x + (CARD_WIDTH - fm.stringWidth(line2.toString().trim())) / 2, y + 118);
-        } else {
-            g2d.drawString(desc, x + (CARD_WIDTH - descWidth) / 2, y + 100);
+        int lineY = y + 100;
+        for (String line : wrap(option.getDescription(), fm, CARD_WIDTH - 20)) {
+            g2d.drawString(line, x + (CARD_WIDTH - fm.stringWidth(line)) / 2, lineY);
+            lineY += 18;
         }
         
         // Indicador de tipo
@@ -293,6 +276,44 @@ public class UpgradeMenu {
         g2d.setColor(getTypeColor(option));
         fm = g2d.getFontMetrics();
         g2d.drawString(typeText, x + (CARD_WIDTH - fm.stringWidth(typeText)) / 2, y + CARD_HEIGHT - 15);
+    }
+    
+    /**
+     * Reparte la descripción en líneas sin cambiar el orden de las palabras.
+     * La tarjeta tiene lugar para dos: lo que no entra termina en "...".
+     */
+    static List<String> wrap(String text, FontMetrics fm, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        String line = "";
+        for (String word : text.split(" ")) {
+            String longer = line.isEmpty() ? word : line + " " + word;
+            if (line.isEmpty() || fm.stringWidth(longer) <= maxWidth) {
+                line = longer;
+            } else {
+                lines.add(line);
+                line = word;
+            }
+        }
+        lines.add(line);
+        
+        boolean truncated = lines.size() > MAX_DESCRIPTION_LINES;
+        while (lines.size() > MAX_DESCRIPTION_LINES) {
+            lines.remove(lines.size() - 1);
+        }
+        for (int i = 0; i < lines.size(); i++) {
+            boolean cut = truncated && i == lines.size() - 1;
+            if (cut || fm.stringWidth(lines.get(i)) > maxWidth) {
+                lines.set(i, ellipsize(lines.get(i), fm, maxWidth));
+            }
+        }
+        return lines;
+    }
+    
+    private static String ellipsize(String line, FontMetrics fm, int maxWidth) {
+        while (!line.isEmpty() && fm.stringWidth(line + "...") > maxWidth) {
+            line = line.substring(0, line.length() - 1);
+        }
+        return line.stripTrailing() + "...";
     }
     
     /**
