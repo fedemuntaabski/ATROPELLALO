@@ -2,6 +2,7 @@ package com.atropellalo.game.weapon;
 
 import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.enemy.Enemy;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -9,11 +10,9 @@ import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import javax.imageio.ImageIO;
 
 /**
  * Proyectil penetrante que atraviesa múltiples enemigos.
@@ -28,9 +27,7 @@ public class PenetratingProjectile extends Projectile {
     
     private static final String SPRITE_PATH = "/img/bullet.png";
     private static final float SPRITE_SCALE = 0.04f;
-    private static BufferedImage sprite = null;
-    private static int spriteWidth = 0;
-    private static int spriteHeight = 0;
+    private static final BufferedImage sprite = SpriteLoader.load(SPRITE_PATH);
     
     /** Cantidad máxima de enemigos que puede atravesar */
     private int maxPenetration;
@@ -80,34 +77,16 @@ public class PenetratingProjectile extends Projectile {
         this.prevY = startY;
         this.bulletWidth = GameConfig.SNIPER_RAY_WIDTH;
         this.trailTimer = 0;
-        loadSprite();
-    }
-    
-    /**
-     * Carga el sprite de la bala desde el archivo.
-     */
-    private void loadSprite() {
-        if (sprite == null) {
-            try {
-                sprite = ImageIO.read(getClass().getResourceAsStream(SPRITE_PATH));
-                if (sprite != null) {
-                    spriteWidth = sprite.getWidth();
-                    spriteHeight = sprite.getHeight();
-                }
-            } catch (IOException e) {
-                System.err.println("Error cargando " + SPRITE_PATH + ": " + e.getMessage());
-            }
-        }
     }
     
     /**
      * Calcula el tamaño de renderizado del sprite.
      */
     private int calculateScale() {
-        if (sprite == null || spriteWidth == 0 || spriteHeight == 0) {
+        if (sprite == null) {
             return (int) bulletWidth;
         }
-        int maxDimension = Math.max(spriteWidth, spriteHeight);
+        int maxDimension = Math.max(sprite.getWidth(), sprite.getHeight());
         return (int) (maxDimension * SPRITE_SCALE);
     }
     

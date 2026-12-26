@@ -1,14 +1,13 @@
 package com.atropellalo.game.ui;
 
 import com.atropellalo.game.sound.SoundManager;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.ImageIcon;
 import java.awt.CardLayout;
 import java.awt.Image;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 /**
  * Ventana principal del juego.
@@ -49,13 +48,9 @@ public class GameWindow extends JFrame {
         setResizable(false);
         
         // Cargar y establecer el ícono de la ventana
-        try {
-            Image icon = ImageIO.read(getClass().getResourceAsStream("/img/icon.png"));
-            if (icon != null) {
-                setIconImage(icon);
-            }
-        } catch (IOException e) {
-            System.err.println("No se pudo cargar el ícono de la aplicación: " + e.getMessage());
+        Image icon = SpriteLoader.load("/img/icon.png");
+        if (icon != null) {
+            setIconImage(icon);
         }
         
         add(containerPanel);

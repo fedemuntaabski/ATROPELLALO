@@ -3,11 +3,10 @@ package com.atropellalo.game.enemy;
 import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.sprite.Animation;
 import com.atropellalo.game.sprite.AnimationState;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 /**
  * El Aplastador (Bruiser Boss) - Jefe de la oleada 10.
@@ -24,9 +23,7 @@ public class BruiserBoss extends Enemy {
     private static final float SPRITE_SCALE = 3.0f;
     
     // Sprite compartido para todos los BruiserBoss
-    private static BufferedImage sprite = null;
-    private static int spriteWidth = 0;
-    private static int spriteHeight = 0;
+    private static final BufferedImage sprite = SpriteLoader.load(SPRITE_PATH);
     
     // Estados del jefe
     private enum BossState {
@@ -81,26 +78,8 @@ public class BruiserBoss extends Enemy {
               GameConfig.BRUISER_BOSS_CONTACT_DAMAGE);
         this.xpMultiplier = (float) GameConfig.XP_BRUISER_BOSS / GameConfig.XP_SLOW_ZOMBIE;
         
-        loadSprite();
         initializeAnimations();
         this.currentAnimState = AnimationState.IDLE;
-    }
-    
-    /**
-     * Carga el sprite desde recursos (lazy loading).
-     */
-    private void loadSprite() {
-        if (sprite == null) {
-            try {
-                sprite = ImageIO.read(getClass().getResourceAsStream(SPRITE_PATH));
-                if (sprite != null) {
-                    spriteWidth = sprite.getWidth();
-                    spriteHeight = sprite.getHeight();
-                }
-            } catch (IOException e) {
-                System.err.println("Error cargando " + SPRITE_PATH + ": " + e.getMessage());
-            }
-        }
     }
     
     /**
@@ -365,7 +344,7 @@ public class BruiserBoss extends Enemy {
      * @return Factor de escala
      */
     private float calculateScale() {
-        return (spriteWidth > 0) ? ((float) size / spriteWidth) * SPRITE_SCALE : SPRITE_SCALE;
+        return (sprite != null) ? ((float) size / sprite.getWidth()) * SPRITE_SCALE : SPRITE_SCALE;
     }
     
     /**

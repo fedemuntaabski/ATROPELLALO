@@ -2,14 +2,13 @@ package com.atropellalo.game.ui;
 
 import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.entity.Player;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 /**
  * Heads-Up Display (HUD) del juego.
@@ -18,7 +17,7 @@ import javax.imageio.ImageIO;
 public class GameHUD {
     
     private static final String HUD_SPRITE_PATH = "/img/hud.png";
-    private static BufferedImage hudSprite = null;
+    private static final BufferedImage hudSprite = SpriteLoader.load(HUD_SPRITE_PATH);
     
     // Posiciones y dimensiones del HUD y las barras
     private static final int HUD_X = 20;
@@ -104,20 +103,6 @@ public class GameHUD {
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
         this.restartCallback = null;
-        loadHudSprite();
-    }
-    
-    /**
-     * Carga el sprite del HUD desde el archivo.
-     */
-    private void loadHudSprite() {
-        if (hudSprite == null) {
-            try {
-                hudSprite = ImageIO.read(getClass().getResourceAsStream(HUD_SPRITE_PATH));
-            } catch (IOException e) {
-                System.err.println("Error cargando " + HUD_SPRITE_PATH + ": " + e.getMessage());
-            }
-        }
     }
     
     /**

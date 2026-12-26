@@ -16,10 +16,11 @@ import com.atropellalo.game.sound.SoundManager;
 import com.atropellalo.game.upgrade.UpgradeManager;
 import com.atropellalo.game.upgrade.UpgradeOption;
 import com.atropellalo.game.weapon.WeaponManager;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
-import javax.imageio.ImageIO;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -29,7 +30,6 @@ import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -59,7 +59,7 @@ public class GamePanel extends JPanel implements KeyListener {
     private boolean pausedByMenu;
     
     // Imagen del mapa de estacionamiento
-    private BufferedImage mapImage;
+    private final BufferedImage mapImage = SpriteLoader.load(MAP_IMAGE_PATH);
     
     private Player player;
     private Camera camera;
@@ -97,22 +97,9 @@ public class GamePanel extends JPanel implements KeyListener {
             }
         });
         
-        loadMapImage();
         initializeDebugSystem();
         initializePauseMenu();
         initializeGame();
-    }
-    
-    /**
-     * Carga la imagen del mapa de estacionamiento.
-     */
-    private void loadMapImage() {
-        try {
-            mapImage = ImageIO.read(getClass().getResourceAsStream(MAP_IMAGE_PATH));
-            LOGGER.info("Mapa de estacionamiento cargado exitosamente: " + MAP_IMAGE_PATH);
-        } catch (IOException e) {
-            LOGGER.log(Level.SEVERE, "Error al cargar la imagen del mapa: " + MAP_IMAGE_PATH, e);
-        }
     }
     
     /**
@@ -627,6 +614,9 @@ public class GamePanel extends JPanel implements KeyListener {
     private void drawMap(Graphics2D g2d) {
         if (mapImage != null) {
             g2d.drawImage(mapImage, 0, 0, GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT, null);
+        } else {
+            g2d.setColor(Color.DARK_GRAY);
+            g2d.fillRect(0, 0, GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT);
         }
     }
     

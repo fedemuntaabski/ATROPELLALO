@@ -2,14 +2,13 @@ package com.atropellalo.game.weapon;
 
 import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.enemy.Enemy;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Representa un proyectil disparado por un arma.
@@ -19,9 +18,7 @@ public class Projectile {
     
     private static final String SPRITE_PATH = "/img/bullet.png";
     private static final float SPRITE_SCALE = 0.03f;
-    private static BufferedImage sprite = null;
-    private static int spriteWidth = 0;
-    private static int spriteHeight = 0;
+    private static final BufferedImage sprite = SpriteLoader.load(SPRITE_PATH);
     
     private float x;
     private float y;
@@ -49,7 +46,6 @@ public class Projectile {
                      float damage, float maxRange) {
         this(startX, startY, targetX, targetY, damage, maxRange, 0, 
              GameConfig.PROJECTILE_SPEED, Color.YELLOW, GameConfig.PROJECTILE_SIZE);
-        loadSprite();
     }
     
     /**
@@ -66,7 +62,6 @@ public class Projectile {
                      float damage, float maxRange, float impactArea) {
         this(startX, startY, targetX, targetY, damage, maxRange, impactArea,
              GameConfig.PROJECTILE_SPEED, Color.YELLOW, GameConfig.PROJECTILE_SIZE);
-        loadSprite();
     }
     
     /**
@@ -86,7 +81,6 @@ public class Projectile {
         this.color = color;
         this.size = size;
         
-        loadSprite();
         
         // Calcular dirección normalizada
         float dx = targetX - startX;
@@ -104,30 +98,13 @@ public class Projectile {
     }
     
     /**
-     * Carga el sprite de la bala desde el archivo.
-     */
-    private void loadSprite() {
-        if (sprite == null) {
-            try {
-                sprite = ImageIO.read(getClass().getResourceAsStream(SPRITE_PATH));
-                if (sprite != null) {
-                    spriteWidth = sprite.getWidth();
-                    spriteHeight = sprite.getHeight();
-                }
-            } catch (IOException e) {
-                System.err.println("Error cargando " + SPRITE_PATH + ": " + e.getMessage());
-            }
-        }
-    }
-    
-    /**
      * Calcula el tamaño de renderizado del sprite.
      */
     private int calculateScale() {
-        if (sprite == null || spriteWidth == 0 || spriteHeight == 0) {
+        if (sprite == null) {
             return size;
         }
-        int maxDimension = Math.max(spriteWidth, spriteHeight);
+        int maxDimension = Math.max(sprite.getWidth(), sprite.getHeight());
         return (int) (maxDimension * SPRITE_SCALE);
     }
     

@@ -3,13 +3,12 @@ package com.atropellalo.game.entity;
 import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.sprite.Animation;
 import com.atropellalo.game.sprite.AnimationState;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.Map;
-import javax.imageio.ImageIO;
 
 /**
  * Representa al jugador en el juego.
@@ -22,9 +21,7 @@ public class Player {
     private static final float SPRITE_SCALE = 4.5f;
     
     // Sprite compartido
-    private static BufferedImage sprite = null;
-    private static int spriteWidth = 0;
-    private static int spriteHeight = 0;
+    private static final BufferedImage sprite = SpriteLoader.load(SPRITE_PATH);
     
     private float x;
     private float y;
@@ -67,6 +64,11 @@ public class Player {
     }
     
     public Player(float startX, float startY) {
+        this(startX, startY, sprite);
+    }
+    
+    /** Recibe la imagen para poder probar el dibujo de reemplazo. */
+    Player(float startX, float startY, BufferedImage image) {
         this.x = startX;
         this.y = startY;
         this.velocityX = 0;
@@ -88,8 +90,7 @@ public class Player {
         this.isMoving = false;
         this.isAlive = true;
         
-        loadSprite();
-        initializeAnimations();
+        initializeAnimations(image);
         this.currentAnimState = AnimationState.IDLE;
         this.rotation = 0; // Mirando hacia arriba por defecto
         this.hitboxCorners = new float[8];
@@ -97,32 +98,14 @@ public class Player {
     }
     
     /**
-     * Carga el sprite desde recursos (lazy loading).
-     */
-    private void loadSprite() {
-        if (sprite == null) {
-            try {
-                sprite = ImageIO.read(getClass().getResourceAsStream(SPRITE_PATH));
-                if (sprite != null) {
-                    spriteWidth = sprite.getWidth();
-                    spriteHeight = sprite.getHeight();
-                }
-            } catch (IOException e) {
-                System.err.println("Error cargando " + SPRITE_PATH + ": " + e.getMessage());
-            }
-        }
-    }
-    
-    /**
      * Inicializa las animaciones con el sprite cargado.
+     * Sin imagen el cuadro queda vacío y render() dibuja el reemplazo.
      */
-    private void initializeAnimations() {
-        if (sprite != null) {
-            this.animations = new java.util.HashMap<>();
-            this.animations.put(AnimationState.IDLE, new Animation(sprite));
-            this.animations.put(AnimationState.MOVING, new Animation(sprite));
-            this.animations.put(AnimationState.DEATH, new Animation(sprite));
-        }
+    private void initializeAnimations(BufferedImage image) {
+        this.animations = new java.util.HashMap<>();
+        this.animations.put(AnimationState.IDLE, new Animation(image));
+        this.animations.put(AnimationState.MOVING, new Animation(image));
+        this.animations.put(AnimationState.DEATH, new Animation(image));
     }
     
     /**
@@ -231,8 +214,8 @@ public class Player {
      * @return Factor de escala
      */
     private float calculateScale() {
-        if (spriteWidth > 0 && spriteHeight > 0) {
-            float maxDimension = Math.max(spriteWidth, spriteHeight);
+        if (sprite != null) {
+            float maxDimension = Math.max(sprite.getWidth(), sprite.getHeight());
             return ((float) GameConfig.PLAYER_SIZE / maxDimension) * SPRITE_SCALE;
         }
         return SPRITE_SCALE;

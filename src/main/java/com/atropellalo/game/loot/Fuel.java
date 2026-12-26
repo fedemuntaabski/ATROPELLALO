@@ -1,12 +1,11 @@
 package com.atropellalo.game.loot;
 
 import com.atropellalo.game.config.GameConfig;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 /**
  * Item de loot de combustible.
@@ -19,9 +18,7 @@ public class Fuel extends Loot {
     private static final float SPRITE_SCALE = 0.08f;
     
     // Sprite compartido
-    private static BufferedImage sprite = null;
-    private static int spriteWidth = 0;
-    private static int spriteHeight = 0;
+    private static final BufferedImage sprite = SpriteLoader.load(SPRITE_PATH);
     
     // Colores de fallback
     private static final Color FUEL_COLOR = new Color(255, 165, 0);
@@ -35,24 +32,6 @@ public class Fuel extends Loot {
      */
     public Fuel(float x, float y) {
         super(x, y, GameConfig.FUEL_SIZE);
-        loadSprite();
-    }
-    
-    /**
-     * Carga el sprite desde recursos (lazy loading).
-     */
-    private void loadSprite() {
-        if (sprite == null) {
-            try {
-                sprite = ImageIO.read(getClass().getResourceAsStream(SPRITE_PATH));
-                if (sprite != null) {
-                    spriteWidth = sprite.getWidth();
-                    spriteHeight = sprite.getHeight();
-                }
-            } catch (IOException e) {
-                System.err.println("Error cargando " + SPRITE_PATH + ": " + e.getMessage());
-            }
-        }
     }
     
     @Override
@@ -62,8 +41,8 @@ public class Fuel extends Loot {
         }
         
         if (sprite != null) {
-            int scaledWidth = (int)(spriteWidth * SPRITE_SCALE);
-            int scaledHeight = (int)(spriteHeight * SPRITE_SCALE);
+            int scaledWidth = (int)(sprite.getWidth() * SPRITE_SCALE);
+            int scaledHeight = (int)(sprite.getHeight() * SPRITE_SCALE);
             int drawX = (int)(x - scaledWidth / 2 + size / 2);
             int drawY = (int)(y - scaledHeight / 2 + size / 2);
             

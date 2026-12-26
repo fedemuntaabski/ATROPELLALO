@@ -4,13 +4,12 @@ import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.effect.VisualEffectManager;
 import com.atropellalo.game.sprite.Animation;
 import com.atropellalo.game.sprite.AnimationState;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Zombie explosivo - Explota al morir, dañando al jugador y otros enemigos.
@@ -28,9 +27,7 @@ public class ExplosiveZombie extends Enemy {
     private static final Color EYE_COLOR = Color.WHITE;
     
     // Sprite compartido para todos los ExplosiveZombies
-    private static BufferedImage sprite = null;
-    private static int spriteWidth = 0;
-    private static int spriteHeight = 0;
+    private static final BufferedImage sprite = SpriteLoader.load(SPRITE_PATH);
     
     private boolean exploded;
     
@@ -73,25 +70,7 @@ public class ExplosiveZombie extends Enemy {
               healthScale, speedScale, damageScale);
         this.exploded = false;
         
-        loadSprite();
         initializeAnimations();
-    }
-    
-    /**
-     * Carga el sprite desde recursos (lazy loading).
-     */
-    private void loadSprite() {
-        if (sprite == null) {
-            try {
-                sprite = ImageIO.read(getClass().getResourceAsStream(SPRITE_PATH));
-                if (sprite != null) {
-                    spriteWidth = sprite.getWidth();
-                    spriteHeight = sprite.getHeight();
-                }
-            } catch (IOException e) {
-                System.err.println("Error cargando " + SPRITE_PATH + ": " + e.getMessage());
-            }
-        }
     }
     
     /**
@@ -207,7 +186,7 @@ public class ExplosiveZombie extends Enemy {
      * @return Factor de escala
      */
     private float calculateScale() {
-        return (spriteWidth > 0) ? ((float) size / spriteWidth) * SPRITE_SCALE : SPRITE_SCALE;
+        return (sprite != null) ? ((float) size / sprite.getWidth()) * SPRITE_SCALE : SPRITE_SCALE;
     }
     
     /**

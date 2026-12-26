@@ -3,13 +3,12 @@ package com.atropellalo.game.enemy;
 import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.sprite.Animation;
 import com.atropellalo.game.sprite.AnimationState;
+import com.atropellalo.game.sprite.SpriteLoader;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 /**
  * Zombie escupidor - Enemigo a distancia que dispara proyectiles de ácido.
@@ -28,9 +27,7 @@ public class SpitterZombie extends Enemy {
     private static final float SPRITE_SCALE = 3.0f;
     
     // Sprite compartido para todos los SpitterZombies
-    private static BufferedImage sprite = null;
-    private static int spriteWidth = 0;
-    private static int spriteHeight = 0;
+    private static final BufferedImage sprite = SpriteLoader.load(SPRITE_PATH);
     
     // Sistema de disparo
     private float fireTimer;
@@ -86,25 +83,7 @@ public class SpitterZombie extends Enemy {
         this.projectileSpeed = GameConfig.SPITTER_PROJECTILE_SPEED;
         this.projectileDamage = GameConfig.SPITTER_PROJECTILE_DAMAGE * damageScale;
         
-        loadSprite();
         initializeAnimations();
-    }
-    
-    /**
-     * Carga el sprite desde recursos (lazy loading).
-     */
-    private void loadSprite() {
-        if (sprite == null) {
-            try {
-                sprite = ImageIO.read(getClass().getResourceAsStream(SPRITE_PATH));
-                if (sprite != null) {
-                    spriteWidth = sprite.getWidth();
-                    spriteHeight = sprite.getHeight();
-                }
-            } catch (IOException e) {
-                System.err.println("Error cargando " + SPRITE_PATH + ": " + e.getMessage());
-            }
-        }
     }
     
     /**
@@ -230,7 +209,7 @@ public class SpitterZombie extends Enemy {
      * @return Factor de escala
      */
     private float calculateScale() {
-        return (spriteWidth > 0) ? ((float) size / spriteWidth) * SPRITE_SCALE : SPRITE_SCALE;
+        return (sprite != null) ? ((float) size / sprite.getWidth()) * SPRITE_SCALE : SPRITE_SCALE;
     }
     
     /**
