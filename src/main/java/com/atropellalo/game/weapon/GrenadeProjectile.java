@@ -25,7 +25,10 @@ public class GrenadeProjectile extends Projectile {
     public GrenadeProjectile(float startX, float startY, float targetX, float targetY,
                             float damage, float maxRange, float impactArea,
                             float speed, Color color, int size) {
-        super(startX, startY, targetX, targetY, damage, maxRange, impactArea, speed, color, size);
+        // El recorrido termina donde estaba el objetivo, o antes si no llega el rango
+        super(startX, startY, targetX, targetY, damage,
+              Math.min(maxRange, (float) Math.hypot(targetX - startX, targetY - startY)),
+              impactArea, speed, color, size);
         this.exploded = false;
         this.explosionRadius = impactArea;
         this.damageApplied = false;
@@ -86,11 +89,12 @@ public class GrenadeProjectile extends Projectile {
     /**
      * Aplica daño en área a todos los enemigos cercanos.
      */
-    private void applyExplosionDamage(List<Enemy> enemies) {
+    private boolean applyExplosionDamage(List<Enemy> enemies) {
         if (damageApplied) {
-            return;
+            return false;
         }
         damageApplied = true;
+        boolean hitSomeone = false;
         
         for (Enemy enemy : enemies) {
             if (!enemy.isAlive()) {
@@ -105,8 +109,10 @@ public class GrenadeProjectile extends Projectile {
                 // Daño disminuye con la distancia
                 float damageMultiplier = 1.0f - (distance / explosionRadius) * 0.5f;
                 enemy.takeDamage(getDamage() * damageMultiplier);
+                hitSomeone = true;
             }
         }
+        return hitSomeone;
     }
     
     @Override
@@ -163,11 +169,13 @@ public class GrenadeProjectile extends Projectile {
     /**
      * Fuerza la aplicación del daño en área (llamado cuando alcanza destino).
      * @param enemies Lista de enemigos
+     * @return true si la explosión alcanzó a algún enemigo
      */
-    public void forceExplosion(List<Enemy> enemies) {
-        if (!exploded) {
-            startExplosion();
-            applyExplosionDamage(enemies);
+    public boolean forceExplosion(List<Enemy> enemies) {
+        if (exploded) {
+            return false;
         }
+        startExplosion();
+        return applyExplosionDamage(enemies);
     }
 }

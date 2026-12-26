@@ -98,6 +98,10 @@ public class WeaponManager {
             
             // Eliminar proyectiles inactivos
             if (!projectile.isActive()) {
+                // La granada que no impactó explota donde termina su recorrido
+                if (projectile instanceof GrenadeProjectile grenade && grenade.forceExplosion(enemies)) {
+                    shotsHit++;
+                }
                 iterator.remove();
             }
         }
