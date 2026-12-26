@@ -478,6 +478,11 @@ public class BruiserBoss extends Enemy {
     }
     
     @Override
+    protected float contactCooldown() {
+        return GameConfig.BOSS_DAMAGE_COOLDOWN;
+    }
+    
+    @Override
     public EnemyType getType() {
         return EnemyType.BOSS_BRUISER;
     }

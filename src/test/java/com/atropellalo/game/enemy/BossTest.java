@@ -90,7 +90,7 @@ class BossTest {
         for (Enemy boss : new Enemy[] {new BruiserBoss(500, 500), new InfectorBoss(500, 500)}) {
             boss.resetDamageCooldown();
 
-            for (float time = 0; time < GameConfig.ENEMY_DAMAGE_COOLDOWN + 0.2f; time += 0.05f) {
+            for (float time = 0; time < GameConfig.BOSS_DAMAGE_COOLDOWN + 0.2f; time += 0.05f) {
                 boss.update(0.05f, 2000, 1500);
             }
 

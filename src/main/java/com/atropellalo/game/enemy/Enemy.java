@@ -303,7 +303,12 @@ public abstract class Enemy implements BuffableEnemy {
      * Reinicia el cooldown de daño.
      */
     public void resetDamageCooldown() {
-        damageCooldown = GameConfig.ENEMY_DAMAGE_COOLDOWN;
+        damageCooldown = contactCooldown();
+    }
+    
+    /** Segundos entre dos golpes de contacto. */
+    protected float contactCooldown() {
+        return GameConfig.ENEMY_DAMAGE_COOLDOWN;
     }
     
     /**

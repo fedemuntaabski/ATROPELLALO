@@ -120,6 +120,9 @@ public final class GameConfig {
     /** Cooldown de daño al jugador por contacto (segundos) */
     public static final float ENEMY_DAMAGE_COOLDOWN = 0.35f;
     
+    /** Tiempo entre dos golpes de contacto de un jefe (segundos) */
+    public static final float BOSS_DAMAGE_COOLDOWN = 1.0f;
+    
     /** Distancia de colisión entre jugador y enemigo */
     public static final float ENEMY_COLLISION_DISTANCE = 25.0f;
     
@@ -529,13 +532,13 @@ public final class GameConfig {
     public static final int BRUISER_BOSS_SIZE = 74;
     
     /** Daño por contacto del Aplastador (alto) */
-    public static final float BRUISER_BOSS_CONTACT_DAMAGE = 30.0f;
+    public static final float BRUISER_BOSS_CONTACT_DAMAGE = 15.0f;
     
     /** Radio del golpe de terremoto */
     public static final float BRUISER_EARTHQUAKE_RADIUS = 150.0f;
     
     /** Daño del golpe de terremoto */
-    public static final float BRUISER_EARTHQUAKE_DAMAGE = 35.0f;
+    public static final float BRUISER_EARTHQUAKE_DAMAGE = 20.0f;
     
     /** Cooldown del golpe de terremoto (segundos) */
     public static final float BRUISER_EARTHQUAKE_COOLDOWN = 3.0f;
@@ -544,7 +547,7 @@ public final class GameConfig {
     public static final float BRUISER_CHARGE_SPEED = 500.0f;
     
     /** Daño de la carga frontal */
-    public static final float BRUISER_CHARGE_DAMAGE = 40.0f;
+    public static final float BRUISER_CHARGE_DAMAGE = 30.0f;
     
     /** Duración de la carga (segundos) */
     public static final float BRUISER_CHARGE_DURATION = 2.0f;
@@ -564,7 +567,7 @@ public final class GameConfig {
     // ==================== JEFE - EL INFECTADOR (INFECTOR) - OLEADA 10 ====================
     
     /** Salud del Infectador (media-alta) */
-    public static final float INFECTOR_BOSS_HEALTH = 750.0f;
+    public static final float INFECTOR_BOSS_HEALTH = 650.0f;
     
     /** Velocidad del Infectador (media) */
     public static final float INFECTOR_BOSS_SPEED = 60.0f;
@@ -573,13 +576,13 @@ public final class GameConfig {
     public static final int INFECTOR_BOSS_SIZE = 66;
     
     /** Daño por contacto del Infectador (medio) */
-    public static final float INFECTOR_BOSS_CONTACT_DAMAGE = 22.0f;
+    public static final float INFECTOR_BOSS_CONTACT_DAMAGE = 10.0f;
     
     /** Radio de la nube tóxica periódica */
     public static final float INFECTOR_TOXIC_CLOUD_RADIUS = 100.0f;
     
-    /** Daño por segundo de la nube tóxica */
-    public static final float INFECTOR_TOXIC_CLOUD_DAMAGE = 10.0f;
+    /** Daño de la nube tóxica en cada tick */
+    public static final float INFECTOR_TOXIC_CLOUD_DAMAGE = 4.0f;
     
     /** Intervalo de tick de la nube tóxica (segundos) */
     public static final float INFECTOR_TOXIC_TICK_RATE = 0.5f;
@@ -590,8 +593,8 @@ public final class GameConfig {
     /** Duración de la poza tóxica (segundos) */
     public static final float INFECTOR_TOXIC_POOL_DURATION = 6.0f;
     
-    /** Daño por segundo de la poza tóxica */
-    public static final float INFECTOR_TOXIC_POOL_DAMAGE = 8.0f;
+    /** Daño de la poza tóxica en cada tick */
+    public static final float INFECTOR_TOXIC_POOL_DAMAGE = 4.0f;
     
     /** Cooldown de la bomba química (segundos) */
     public static final float INFECTOR_BOMB_COOLDOWN = 3.0f;
@@ -600,7 +603,7 @@ public final class GameConfig {
     public static final float INFECTOR_DEATH_EXPLOSION_RADIUS = 100.0f;
     
     /** Daño de la explosión final */
-    public static final float INFECTOR_DEATH_EXPLOSION_DAMAGE = 50.0f;
+    public static final float INFECTOR_DEATH_EXPLOSION_DAMAGE = 35.0f;
     
     /** XP otorgado por el Infectador */
     public static final int XP_INFECTOR_BOSS = 750;
