@@ -8,9 +8,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.SwingUtilities;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GamePanelTest {
@@ -49,6 +54,38 @@ class GamePanelTest {
         });
 
         assertTrue(updatedOnEventThread.get(5, TimeUnit.SECONDS));
+    }
+
+    @Test
+    void alReiniciarDesdeLaPausaNoQuedaElMenuAnterior() throws Exception {
+        onEdt(() -> {
+            for (int restart = 0; restart < 2; restart++) {
+                press(KeyEvent.VK_ESCAPE);
+                press(KeyEvent.VK_RIGHT);
+                press(KeyEvent.VK_ENTER);
+            }
+            Object newGame = panel.getEnemyManager();
+
+            clickWhereRestartButtonWas();
+
+            assertSame(newGame, panel.getEnemyManager());
+            assertEquals(1, pauseMenus(panel.getMouseListeners()));
+            assertEquals(1, pauseMenus(panel.getMouseMotionListeners()));
+            assertEquals(1, pauseMenus(panel.getMouseWheelListeners()));
+        });
+    }
+
+    private void press(int keyCode) {
+        panel.keyPressed(new KeyEvent(panel, KeyEvent.KEY_PRESSED, 0, 0, keyCode, KeyEvent.CHAR_UNDEFINED));
+    }
+
+    private void clickWhereRestartButtonWas() {
+        panel.dispatchEvent(new MouseEvent(panel, MouseEvent.MOUSE_CLICKED, 0, 0,
+                772, 525, 1, false, MouseEvent.BUTTON1));
+    }
+
+    private static long pauseMenus(Object[] listeners) {
+        return Arrays.stream(listeners).filter(PauseMenu.class::isInstance).count();
     }
 
     private static void onEdt(Runnable action) throws Exception {

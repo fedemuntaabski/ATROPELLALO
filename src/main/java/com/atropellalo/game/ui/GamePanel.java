@@ -66,7 +66,7 @@ public class GamePanel extends JPanel implements KeyListener {
     private UpgradeManager upgradeManager;
     private UpgradeMenu upgradeMenu;
     
-    // Menú de pausa
+    // Menú de pausa: uno solo por panel, para no acumular listeners al reiniciar
     private PauseMenu pauseMenu;
     
     // Sistema de debug
@@ -81,6 +81,7 @@ public class GamePanel extends JPanel implements KeyListener {
         
         loadMapImage();
         initializeDebugSystem();
+        initializePauseMenu();
         initializeGame();
     }
     
@@ -162,7 +163,21 @@ public class GamePanel extends JPanel implements KeyListener {
         upgradeMenu = new UpgradeMenu(1280, 720);
         upgradeMenu.setCallback(this::onUpgradeSelected);
         
-        // Crear menú de pausa
+        // La partida nueva empieza con el menú de pausa cerrado
+        pauseMenu.hide();
+        
+        paused = false;
+        pausedByMenu = false;
+        
+        LOGGER.info("Juego inicializado - Mundo: " + GameConfig.WORLD_WIDTH + "x" + GameConfig.WORLD_HEIGHT);
+        LOGGER.info("Mapa de estacionamiento cargado - Sin obstáculos");
+        
+        // Detener música del menú e iniciar música de gameplay
+        SoundManager.getInstance().stopMusic();
+        SoundManager.getInstance().playGameplayMusic();
+    }
+    
+    private void initializePauseMenu() {
         pauseMenu = new PauseMenu(1280, 720);
         pauseMenu.setCallback(new PauseMenu.PauseMenuCallback() {
             @Override
@@ -192,16 +207,6 @@ public class GamePanel extends JPanel implements KeyListener {
         // Agregar listeners para click y hover del mouse
         addMouseListener(pauseMenu);
         addMouseMotionListener(pauseMenu);
-        
-        paused = false;
-        pausedByMenu = false;
-        
-        LOGGER.info("Juego inicializado - Mundo: " + GameConfig.WORLD_WIDTH + "x" + GameConfig.WORLD_HEIGHT);
-        LOGGER.info("Mapa de estacionamiento cargado - Sin obstáculos");
-        
-        // Detener música del menú e iniciar música de gameplay
-        SoundManager.getInstance().stopMusic();
-        SoundManager.getInstance().playGameplayMusic();
     }
     
     /**
