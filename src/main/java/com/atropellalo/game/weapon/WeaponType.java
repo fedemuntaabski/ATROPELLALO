@@ -1,5 +1,7 @@
 package com.atropellalo.game.weapon;
 
+import com.atropellalo.game.config.GameConfig;
+
 /**
  * Tipos de armas disponibles en el juego.
  */
@@ -11,17 +13,17 @@ public enum WeaponType {
     /** Ametralladora ligera - alta cadencia, bajo daño */
     LIGHT_MACHINE_GUN("Ametralladora Ligera", "Alta cadencia de fuego, daño bajo"),
     
-    /** Lanzagranadas - alto daño en área, baja cadencia, disparo aleatorio */
-    GRENADE_LAUNCHER("Lanzagranadas", "Daño explosivo en área, disparo aleatorio"),
+    /** Lanzagranadas - alto daño en área, baja cadencia */
+    GRENADE_LAUNCHER("Lanzagranadas", "Explosión sobre el enemigo más cercano"),
     
     /** Lanzallamas - daño continuo en cono */
     FLAMETHROWER("Lanzallamas", "Daño continuo en área cercana"),
     
     /** Escopeta - alto daño, rango corto, múltiples proyectiles */
-    SHOTGUN("Escopeta", "Alto daño, rango corto, 5 proyectiles"),
+    SHOTGUN("Escopeta", "Alto daño, rango corto, " + GameConfig.SHOTGUN_PROJECTILE_COUNT + " proyectiles"),
     
     /** Rifle de francotirador - daño puntual altísimo, penetración */
-    SNIPER_RAILGUN("Rifle de Francotirador", "Daño extremo, atraviesa 3 enemigos");
+    SNIPER_RAILGUN("Rifle de Francotirador", "Daño extremo, atraviesa hasta " + GameConfig.SNIPER_PENETRATION + " enemigos");
     
     private final String displayName;
     private final String description;
