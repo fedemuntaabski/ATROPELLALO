@@ -1,8 +1,10 @@
-# LACOMBINADA
+# Atropellalo
 
-Juego de supervivencia contra oleadas de zombies, hecho en Java con Swing. Manejás una camioneta en un estacionamiento, las armas disparan solas y en cada nivel elegís una mejora. En la pantalla el juego se llama Atropellalo.
+> El juego sigue en [La Combinada](https://github.com/fedemuntaabski/LACOMBINADA), hecho de nuevo en Godot: [se juega en el navegador](https://fedemuntaabski.github.io/LACOMBINADA/). Esta es la versión original en Java y ya no se actualiza.
 
-> **In English:** LACOMBINADA (shown in game as Atropellalo) is a small top-down survivor game written in Java 17 and Swing. You drive a truck around a parking lot while your weapons fire on their own, pick an upgrade on every level and try to outlast the zombie waves and two bosses. The game itself is in Spanish.
+Juego de supervivencia contra oleadas de zombies, hecho en Java con Swing. Manejás una camioneta en un estacionamiento, las armas disparan solas y en cada nivel elegís una mejora.
+
+> **In English:** Atropellalo is a small top-down survivor game written in Java 17 and Swing. You drive a truck around a parking lot while your weapons fire on their own, pick an upgrade on every level and try to outlast the zombie waves and two bosses. The game itself is in Spanish.
 
 ![Una partida con varios enemigos](docs/partida.jpg)
 
@@ -60,15 +62,15 @@ Las mejoras suben daño, cadencia, cantidad de objetivos, radio de explosión, a
 
 ## Descargar
 
-Las versiones compiladas están en [Releases](https://github.com/fedemuntaabski/LACOMBINADA/releases). Hace falta Java 17 o posterior. El `.exe` no está firmado, así que Windows puede mostrar un aviso antes de abrirlo. El `.jar` se corre con `java -jar` seguido del nombre del archivo.
+Las versiones compiladas están en [Releases](https://github.com/fedemuntaabski/ATROPELLALO/releases). Hace falta Java 17 o posterior. El `.exe` no está firmado, así que Windows puede mostrar un aviso antes de abrirlo. El `.jar` se corre con `java -jar` seguido del nombre del archivo.
 
 ## Compilarlo
 
 Requisitos: JDK 17 o posterior y Maven 3.6.3 o posterior.
 
 ```sh
-git clone https://github.com/fedemuntaabski/LACOMBINADA.git
-cd LACOMBINADA
+git clone https://github.com/fedemuntaabski/ATROPELLALO.git
+cd ATROPELLALO
 mvn clean verify
 java -jar target/Atropellalo-1.0.0.jar
 ```
