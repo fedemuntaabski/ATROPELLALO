@@ -30,8 +30,8 @@ public final class GameConfig {
     /** Consumo de combustible por segundo mientras se mueve */
     public static final float FUEL_CONSUMPTION_RATE = 2.0f;
     
-    /** Velocidad que se pierde sin combustible (0.7 = queda el 30%) */
-    public static final float NO_FUEL_SPEED_PENALTY = 0.7f;
+    /** Velocidad que se pierde sin combustible (0.5 = queda la mitad) */
+    public static final float NO_FUEL_SPEED_PENALTY = 0.5f;
     
     /** Velocidad del jugador en píxeles por segundo */
     public static final float PLAYER_SPEED = 200.0f;
