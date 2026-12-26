@@ -354,7 +354,7 @@ public final class GameConfig {
     // ==================== ARMAS - LANZAGRANADAS ====================
     
     /** Daño del lanzagranadas (muy alto) */
-    public static final float GRENADE_DAMAGE = 60.0f;
+    public static final float GRENADE_DAMAGE = 65.0f;
     
     /** Rango del lanzagranadas (medio) */
     public static final float GRENADE_RANGE = 200.0f;
@@ -414,7 +414,7 @@ public final class GameConfig {
     public static final float SNIPER_RANGE = 450.0f;
     
     /** Delay entre disparos (muy alto - cadencia baja) */
-    public static final float SNIPER_FIRE_DELAY = 3.8f;
+    public static final float SNIPER_FIRE_DELAY = 4.0f;
     
     /** Cantidad de enemigos que atraviesa el proyectil */
     public static final int SNIPER_PENETRATION = 3;
