@@ -445,6 +445,10 @@ public class GamePanel extends JPanel implements KeyListener {
         void onReturnToMenu();
     }
     
+    LootManager getLootManager() {
+        return lootManager;
+    }
+    
     Player getPlayer() {
         return player;
     }
@@ -498,7 +502,7 @@ public class GamePanel extends JPanel implements KeyListener {
     /**
      * Actualiza la lógica del juego.
      */
-    private void update(float deltaTime) {
+    void update(float deltaTime) {
         // No actualizar si el juego terminó o está pausado
         if (!player.isAlive() || paused || pausedByMenu) {
             return;
@@ -517,6 +521,12 @@ public class GamePanel extends JPanel implements KeyListener {
         List<Loot> collected = lootManager.checkCollisionsWithHitbox(player);
         for (Loot loot : collected) {
             applyLootEffect(loot);
+        }
+        
+        // Un orbe pudo abrir el menú de mejoras: si el cuadro siguiera, las armas
+        // volverían a arrancar los sonidos que el menú acaba de detener
+        if (paused) {
+            return;
         }
         
         // Actualizar sistema de enemigos

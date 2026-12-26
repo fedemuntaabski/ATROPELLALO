@@ -1,6 +1,7 @@
 package com.atropellalo.game.ui;
 
 import com.atropellalo.game.enemy.SlowZombie;
+import com.atropellalo.game.loot.XPOrbRarity;
 import com.atropellalo.game.sound.SoundManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -13,6 +14,7 @@ import java.awt.event.MouseEvent;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -88,6 +90,26 @@ class GamePanelTest {
 
             press(KeyEvent.VK_ENTER);
             assertFalse(panel.isPaused());
+        });
+    }
+
+    @Test
+    void elCuadroEnQueSeSubeDeNivelNoSigueSimulando() throws Exception {
+        onEdt(() -> {
+            AtomicBoolean enemyMoved = new AtomicBoolean();
+            panel.getEnemyManager().getEnemies().add(new SlowZombie(0, 0) {
+                @Override
+                public void update(float deltaTime, float playerX, float playerY) {
+                    enemyMoved.set(true);
+                }
+            });
+            panel.getLootManager().spawnXPOrb(panel.getPlayer().getCenterX(), panel.getPlayer().getCenterY(),
+                    1000, XPOrbRarity.NORMAL);
+
+            panel.update(0.016f);
+
+            assertTrue(panel.isPaused());
+            assertFalse(enemyMoved.get());
         });
     }
 
