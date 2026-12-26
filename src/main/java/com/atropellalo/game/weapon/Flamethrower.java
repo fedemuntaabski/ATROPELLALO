@@ -152,6 +152,12 @@ public class Flamethrower extends Weapon {
         return angle;
     }
     
+    /** El lanzallamas no tiene explosión: su mejora de área alarga la llama. */
+    @Override
+    public void upgradeImpactArea(float factor) {
+        range *= factor;
+    }
+    
     /**
      * Mejora el ángulo del cono del lanzallamas.
      * @param amount Cantidad de grados a incrementar

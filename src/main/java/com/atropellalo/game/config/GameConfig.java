@@ -483,8 +483,11 @@ public final class GameConfig {
     /** Factor de mejora de cadencia de arma */
     public static final float UPGRADE_WEAPON_FIRE_RATE_FACTOR = 0.83f;
     
-    /** Factor de mejora de área de impacto */
+    /** Factor de mejora del radio de explosión del lanzagranadas */
     public static final float UPGRADE_WEAPON_AREA_FACTOR = 1.3f;
+    
+    /** Factor de mejora del alcance del lanzallamas */
+    public static final float UPGRADE_FLAMETHROWER_RANGE_FACTOR = 1.3f;
     
     /** Incremento de objetivos simultáneos (multi-target) */
     public static final int UPGRADE_WEAPON_TARGET_COUNT = 1;

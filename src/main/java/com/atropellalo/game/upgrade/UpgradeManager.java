@@ -109,7 +109,7 @@ public class UpgradeManager {
             options.add(new UpgradeOption(
                 UpgradeType.WEAPON_DAMAGE,
                 type.getDisplayName() + ": Daño +",
-                "+" + (int)((GameConfig.UPGRADE_WEAPON_DAMAGE_FACTOR - 1) * 100) + "% Daño",
+                "+" + percentage(GameConfig.UPGRADE_WEAPON_DAMAGE_FACTOR) + "% Daño",
                 type
             ));
             
@@ -118,17 +118,25 @@ public class UpgradeManager {
                 options.add(new UpgradeOption(
                     UpgradeType.WEAPON_FIRE_RATE,
                     type.getDisplayName() + ": Cadencia +",
-                    "+" + (int)((1 - GameConfig.UPGRADE_WEAPON_FIRE_RATE_FACTOR) * 100) + "% Cadencia",
+                    // El factor acorta la espera entre disparos: la cadencia crece en la inversa
+                    "+" + percentage(1 / GameConfig.UPGRADE_WEAPON_FIRE_RATE_FACTOR) + "% Cadencia",
                     type
                 ));
             }
             
             // Mejora de área (solo para armas con área)
-            if (type == WeaponType.GRENADE_LAUNCHER || type == WeaponType.FLAMETHROWER) {
+            if (type == WeaponType.GRENADE_LAUNCHER) {
                 options.add(new UpgradeOption(
                     UpgradeType.WEAPON_IMPACT_AREA,
                     type.getDisplayName() + ": Área +",
-                    "+" + (int)((GameConfig.UPGRADE_WEAPON_AREA_FACTOR - 1) * 100) + "% Área",
+                    "+" + percentage(GameConfig.UPGRADE_WEAPON_AREA_FACTOR) + "% Radio",
+                    type
+                ));
+            } else if (type == WeaponType.FLAMETHROWER) {
+                options.add(new UpgradeOption(
+                    UpgradeType.WEAPON_IMPACT_AREA,
+                    type.getDisplayName() + ": Alcance +",
+                    "+" + percentage(GameConfig.UPGRADE_FLAMETHROWER_RANGE_FACTOR) + "% Alcance",
                     type
                 ));
             }
@@ -160,6 +168,10 @@ public class UpgradeManager {
         }
         
         return options;
+    }
+    
+    private static int percentage(float factor) {
+        return Math.round((factor - 1) * 100);
     }
     
     /**
@@ -206,7 +218,9 @@ public class UpgradeManager {
                 yield true;
             }
             case WEAPON_IMPACT_AREA -> {
-                weapon.upgradeImpactArea(GameConfig.UPGRADE_WEAPON_AREA_FACTOR);
+                weapon.upgradeImpactArea(option.getWeaponType() == WeaponType.FLAMETHROWER
+                        ? GameConfig.UPGRADE_FLAMETHROWER_RANGE_FACTOR
+                        : GameConfig.UPGRADE_WEAPON_AREA_FACTOR);
                 yield true;
             }
             case WEAPON_MULTI_TARGET -> weapon.upgradeTargetCount(GameConfig.UPGRADE_WEAPON_TARGET_COUNT);
