@@ -25,6 +25,13 @@ public class SoundManager {
     
     private static final Logger LOGGER = Logger.getLogger(SoundManager.class.getName());
     
+    /** Cómo se obtiene un clip de la placa de sonido */
+    interface ClipFactory {
+        Clip newClip() throws LineUnavailableException;
+    }
+    
+    private final ClipFactory clipFactory;
+    
     /** Instancia singleton */
     private static SoundManager instance;
     
@@ -83,6 +90,11 @@ public class SoundManager {
      * Constructor privado (singleton).
      */
     private SoundManager() {
+        this(AudioSystem::getClip);
+    }
+    
+    SoundManager(ClipFactory clipFactory) {
+        this.clipFactory = clipFactory;
         this.weaponClips = new EnumMap<>(WeaponType.class);
         this.weaponClipPools = new EnumMap<>(WeaponType.class);
         this.poolIndexes = new EnumMap<>(WeaponType.class);
@@ -219,13 +231,14 @@ public class SoundManager {
             
             AudioInputStream decodedAudioIn = AudioSystem.getAudioInputStream(decodedFormat, audioIn);
             
-            Clip clip = AudioSystem.getClip();
+            Clip clip = clipFactory.newClip();
             clip.open(decodedAudioIn);
             return clip;
             
         } catch (UnsupportedAudioFileException e) {
             LOGGER.log(Level.WARNING, "Formato de audio no soportado. MP3 requiere biblioteca adicional.", e);
-        } catch (IOException | LineUnavailableException e) {
+        } catch (IOException | LineUnavailableException | IllegalArgumentException | SecurityException e) {
+            // IllegalArgumentException: no hay salida de audio. El juego sigue en silencio.
             LOGGER.log(Level.WARNING, "Error cargando sonido", e);
         }
         return null;
@@ -528,12 +541,9 @@ public class SoundManager {
             
             AudioInputStream decodedAudioIn = AudioSystem.getAudioInputStream(decodedFormat, audioIn);
             
-            musicClip = AudioSystem.getClip();
-            
-            // Usar DataLine.Info para especificar un buffer más pequeño que responda más rápido
-            DataLine.Info info = new DataLine.Info(Clip.class, decodedFormat);
-            musicClip = (Clip) AudioSystem.getLine(info);
-            musicClip.open(decodedAudioIn);
+            Clip newClip = clipFactory.newClip();
+            newClip.open(decodedAudioIn);
+            musicClip = newClip;
             
             setClipVolume(musicClip, masterVolume * musicVolume);
             
@@ -560,7 +570,7 @@ public class SoundManager {
             
         } catch (UnsupportedAudioFileException e) {
             LOGGER.log(Level.WARNING, "Formato de audio no soportado para música: " + resourcePath, e);
-        } catch (IOException | LineUnavailableException e) {
+        } catch (IOException | LineUnavailableException | IllegalArgumentException | SecurityException e) {
             LOGGER.log(Level.WARNING, "Error cargando música: " + resourcePath, e);
         }
     }
