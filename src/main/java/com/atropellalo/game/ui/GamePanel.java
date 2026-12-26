@@ -50,6 +50,8 @@ public class GamePanel extends JPanel implements KeyListener {
     // En Windows con Java 17 el Timer solo resuelve múltiplos de ~15,6 ms: con 16 ms
     // da 33 FPS. Con 14 ms queda entre 63 y 67 FPS en Java 17 y 25.
     private static final int FRAME_DELAY_MS = 14;
+    // Tras una demora, un paso más largo haría que los proyectiles atraviesen enemigos
+    private static final float MAX_DELTA_TIME = 0.05f;
     
     private final Timer gameTimer = new Timer(FRAME_DELAY_MS, e -> runFrame());
     private long lastFrameTime;
@@ -524,6 +526,7 @@ public class GamePanel extends JPanel implements KeyListener {
         if (paused || pausedByMenu) {
             return;
         }
+        deltaTime = Math.min(deltaTime, MAX_DELTA_TIME);
         
         // Actualizar movimiento del jugador
         int moveX = inputHandler.getHorizontalDirection();

@@ -125,6 +125,19 @@ class GamePanelTest {
     }
 
     @Test
+    void unaDemoraNoHaceSaltarElJuego() throws Exception {
+        onEdt(() -> {
+            holdDown(KeyEvent.VK_D);
+            float before = panel.getPlayer().getX();
+
+            panel.update(2.0f);
+
+            float longestStep = panel.getPlayer().getSpeed() * 0.05f;
+            assertEquals(before + longestStep, panel.getPlayer().getX(), 0.001);
+        });
+    }
+
+    @Test
     void alPerderElFocoSeSueltanLasTeclas() throws Exception {
         onEdt(() -> {
             holdDown(KeyEvent.VK_D);
