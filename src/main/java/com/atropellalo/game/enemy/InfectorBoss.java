@@ -132,6 +132,11 @@ public class InfectorBoss extends Enemy {
             toxicCloudTimer = GameConfig.INFECTOR_TOXIC_TICK_RATE;
         }
         
+        // Actualizar cooldown de daño por contacto
+        if (damageCooldown > 0) {
+            damageCooldown -= deltaTime;
+        }
+        
         // Actualizar cooldown de bomba
         if (bombCooldownTimer > 0) {
             bombCooldownTimer -= deltaTime;

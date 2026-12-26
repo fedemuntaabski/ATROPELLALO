@@ -84,6 +84,19 @@ class BossTest {
         assertTrue(boss.getY() <= GameConfig.WORLD_HEIGHT - boss.getSize());
     }
 
+    @Test
+    void losJefesVuelvenADañarPorContactoDespuesDelEnfriamiento() {
+        for (Enemy boss : new Enemy[] {new BruiserBoss(500, 500), new InfectorBoss(500, 500)}) {
+            boss.resetDamageCooldown();
+
+            for (float time = 0; time < GameConfig.ENEMY_DAMAGE_COOLDOWN + 0.2f; time += 0.05f) {
+                boss.update(0.05f, 2000, 1500);
+            }
+
+            assertTrue(boss.canDamage(), boss.getType() + " no volvió a poder dañar");
+        }
+    }
+
     private static void assertHealthBarAbove(Enemy boss, Color barColor) {
         BufferedImage canvas = new BufferedImage(1200, 1200, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2d = canvas.createGraphics();

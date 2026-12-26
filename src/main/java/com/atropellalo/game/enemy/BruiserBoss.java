@@ -128,6 +128,9 @@ public class BruiserBoss extends Enemy {
     @Override
     public void update(float deltaTime, float playerX, float playerY) {
         // Actualizar cooldowns
+        if (damageCooldown > 0) {
+            damageCooldown -= deltaTime;
+        }
         if (earthquakeCooldownTimer > 0) {
             earthquakeCooldownTimer -= deltaTime;
         }
