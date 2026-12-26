@@ -31,11 +31,12 @@ public class ConfigManager {
     private static final boolean DEFAULT_SOUND_ENABLED = true;
     
     private ConfigManager() {
-        properties = new Properties();
-        
         // Buscar archivo de configuración en el directorio del usuario
-        String userHome = System.getProperty("user.home");
-        File configDir = new File(userHome, ".atropellalo");
+        this(new File(System.getProperty("user.home"), ".atropellalo"));
+    }
+    
+    ConfigManager(File configDir) {
+        properties = new Properties();
         
         // Crear directorio si no existe
         if (!configDir.exists()) {
@@ -67,7 +68,7 @@ public class ConfigManager {
         try (FileInputStream fis = new FileInputStream(configFile)) {
             properties.load(fis);
             LOGGER.info("Configuración cargada desde: " + configFile.getAbsolutePath());
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException e) {
             LOGGER.log(Level.WARNING, "Error al cargar configuración. Usando valores por defecto.", e);
             setDefaults();
         }
@@ -98,15 +99,33 @@ public class ConfigManager {
     // Getters
     
     public float getMasterVolume() {
-        return Float.parseFloat(properties.getProperty(KEY_MASTER_VOLUME, String.valueOf(DEFAULT_MASTER_VOLUME)));
+        return readVolume(KEY_MASTER_VOLUME, DEFAULT_MASTER_VOLUME);
     }
     
     public float getWeaponVolume() {
-        return Float.parseFloat(properties.getProperty(KEY_WEAPON_VOLUME, String.valueOf(DEFAULT_WEAPON_VOLUME)));
+        return readVolume(KEY_WEAPON_VOLUME, DEFAULT_WEAPON_VOLUME);
     }
     
     public float getMusicVolume() {
-        return Float.parseFloat(properties.getProperty(KEY_MUSIC_VOLUME, String.valueOf(DEFAULT_MUSIC_VOLUME)));
+        return readVolume(KEY_MUSIC_VOLUME, DEFAULT_MUSIC_VOLUME);
+    }
+    
+    /** Lee un volumen del archivo, que el usuario pudo haber dañado, y lo limita a 0-1. */
+    private float readVolume(String key, float defaultValue) {
+        String text = properties.getProperty(key);
+        if (text == null) {
+            return defaultValue;
+        }
+        try {
+            float volume = Float.parseFloat(text);
+            if (!Float.isNaN(volume)) {
+                return Math.max(0, Math.min(1, volume));
+            }
+        } catch (NumberFormatException e) {
+            LOGGER.log(Level.FINE, "Volumen ilegible", e);
+        }
+        LOGGER.warning("Valor inválido en la configuración para " + key + ": " + text);
+        return defaultValue;
     }
     
     public boolean isSoundEnabled() {
