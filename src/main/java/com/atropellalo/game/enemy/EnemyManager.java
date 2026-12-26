@@ -9,8 +9,10 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.logging.Logger;
 
@@ -27,6 +29,8 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
     private static final Logger LOGGER = Logger.getLogger(EnemyManager.class.getName());
     
     private final List<Enemy> enemies;
+    // Enemigos que nacen mientras se recorre la lista (portador)
+    private final List<Enemy> pendingEnemies;
     private final Random random;
     
     // Sistema de oleadas
@@ -56,8 +60,13 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
      * Crea un nuevo gestor de enemigos.
      */
     public EnemyManager() {
+        this(new Random());
+    }
+    
+    EnemyManager(Random random) {
         this.enemies = new ArrayList<>();
-        this.random = new Random();
+        this.pendingEnemies = new ArrayList<>();
+        this.random = random;
         this.currentWave = 0;
         this.waveTimer = 3.0f; // Primera oleada después de 3 segundos
         this.enemiesRemainingInWave = 0;
@@ -104,6 +113,9 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
                 zombie.updatePlayerPosition(playerX, playerY);
             }
         }
+        
+        enemies.addAll(pendingEnemies);
+        pendingEnemies.clear();
         
         // Actualizar proyectiles y charcos de los Spitters
         SpitterZombie.updateProjectilesAndPuddles(deltaTime, playerX, playerY, this);
@@ -192,7 +204,7 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
         }
         
         // Determinar tipo de enemigo normal
-        EnemyType type = getRandomEnemyType();
+        EnemyType type = getRandomEnemyType(currentWave);
         
         // Generar posición en los bordes del mapa
         float x, y;
@@ -269,57 +281,32 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
     }
     
     /**
-     * Obtiene un tipo de enemigo aleatorio según las probabilidades configuradas.
-     * Los tipos especiales solo aparecen después de ciertas oleadas.
+     * Sortea un tipo de enemigo entre los habilitados en la oleada.
+     * Los valores de GameConfig son pesos relativos, no porcentajes.
      */
-    private EnemyType getRandomEnemyType() {
-        int roll = random.nextInt(100);
-        int cumulative = 0;
-        
-        // Zombie rápido
-        cumulative += GameConfig.FAST_ZOMBIE_SPAWN_CHANCE;
-        if (roll < cumulative) {
-            return EnemyType.FAST;
+    EnemyType getRandomEnemyType(int wave) {
+        Map<EnemyType, Integer> weights = new EnumMap<>(EnemyType.class);
+        weights.put(EnemyType.FAST, GameConfig.FAST_ZOMBIE_SPAWN_CHANCE);
+        weights.put(EnemyType.SLOW, GameConfig.SLOW_ZOMBIE_SPAWN_CHANCE);
+        weights.put(EnemyType.EXPLOSIVE, GameConfig.EXPLOSIVE_ZOMBIE_SPAWN_CHANCE);
+        if (wave >= GameConfig.SPITTER_MIN_WAVE) {
+            weights.put(EnemyType.SPITTER, GameConfig.SPITTER_ZOMBIE_SPAWN_CHANCE);
+        }
+        if (wave >= GameConfig.BUFFER_MIN_WAVE) {
+            weights.put(EnemyType.BUFFER, GameConfig.BUFFER_ZOMBIE_SPAWN_CHANCE);
+        }
+        if (wave >= GameConfig.BROOD_CARRIER_MIN_WAVE) {
+            weights.put(EnemyType.BROOD_CARRIER, GameConfig.BROOD_CARRIER_SPAWN_CHANCE);
         }
         
-        // Zombie lento
-        cumulative += GameConfig.SLOW_ZOMBIE_SPAWN_CHANCE;
-        if (roll < cumulative) {
-            return EnemyType.SLOW;
-        }
-        
-        // Zombie explosivo
-        cumulative += GameConfig.EXPLOSIVE_ZOMBIE_SPAWN_CHANCE;
-        if (roll < cumulative) {
-            return EnemyType.EXPLOSIVE;
-        }
-        
-        // Zombie escupidor (desde oleada 3)
-        if (currentWave >= GameConfig.SPITTER_MIN_WAVE) {
-            cumulative += GameConfig.SPITTER_ZOMBIE_SPAWN_CHANCE;
-            if (roll < cumulative) {
-                return EnemyType.SPITTER;
+        int roll = random.nextInt(weights.values().stream().mapToInt(Integer::intValue).sum());
+        for (Map.Entry<EnemyType, Integer> entry : weights.entrySet()) {
+            roll -= entry.getValue();
+            if (roll < 0) {
+                return entry.getKey();
             }
         }
-        
-        // Zombie buffer (desde oleada 4)
-        if (currentWave >= GameConfig.BUFFER_MIN_WAVE) {
-            cumulative += GameConfig.BUFFER_ZOMBIE_SPAWN_CHANCE;
-            if (roll < cumulative) {
-                return EnemyType.BUFFER;
-            }
-        }
-        
-        // Zombie portador (desde oleada 6)
-        if (currentWave >= GameConfig.BROOD_CARRIER_MIN_WAVE) {
-            cumulative += GameConfig.BROOD_CARRIER_SPAWN_CHANCE;
-            if (roll < cumulative) {
-                return EnemyType.BROOD_CARRIER;
-            }
-        }
-        
-        // Default: zombie rápido
-        return EnemyType.FAST;
+        throw new IllegalStateException("Pesos de enemigos inconsistentes");
     }
     
     /**
@@ -474,7 +461,7 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
             FastZombie spawn = new FastZombie(x, y, healthScale, 1.0f, damageScale);
             
             spawnedEnemies.add(spawn);
-            enemies.add(spawn);
+            pendingEnemies.add(spawn);
         }
         
         return spawnedEnemies;
@@ -708,6 +695,7 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
      */
     public void clearAllEnemies() {
         enemies.clear();
+        pendingEnemies.clear();
         currentBoss = null;
         bossSpawnedThisWave = false;
         enemiesRemainingInWave = 0;

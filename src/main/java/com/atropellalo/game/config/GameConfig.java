@@ -284,22 +284,22 @@ public final class GameConfig {
     /** Intervalo de spawn entre enemigos de una oleada (segundos) */
     public static float ENEMY_SPAWN_INTERVAL = 0.4f;
     
-    /** Probabilidad de zombie rápido (0-100) */
+    /** Peso del zombie rápido en el sorteo de aparición */
     public static int FAST_ZOMBIE_SPAWN_CHANCE = 50;
     
-    /** Probabilidad de zombie lento (0-100) */
+    /** Peso del zombie lento en el sorteo de aparición */
     public static int SLOW_ZOMBIE_SPAWN_CHANCE = 30;
     
-    /** Probabilidad de zombie explosivo (0-100) */
+    /** Peso del zombie explosivo en el sorteo de aparición */
     public static int EXPLOSIVE_ZOMBIE_SPAWN_CHANCE = 15;
     
-    /** Probabilidad de zombie escupidor (0-100) */
+    /** Peso del zombie escupidor en el sorteo de aparición */
     public static int SPITTER_ZOMBIE_SPAWN_CHANCE = 12;
     
-    /** Probabilidad de zombie buffer (0-100) */
+    /** Peso del zombie buffer en el sorteo de aparición */
     public static int BUFFER_ZOMBIE_SPAWN_CHANCE = 8;
     
-    /** Probabilidad de zombie portador (0-100) */
+    /** Peso del zombie portador en el sorteo de aparición */
     public static int BROOD_CARRIER_SPAWN_CHANCE = 5;
     
     /** Oleada mínima para spawn de escupidores */
