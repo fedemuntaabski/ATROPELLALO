@@ -13,6 +13,8 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -85,6 +87,19 @@ public class SoundManager {
     
     /** LineListener para la música de gameplay */
     private LineListener gameplayMusicListener;
+    
+    /** Decodifica la música fuera del hilo de la interfaz: cada pista tarda más de un segundo */
+    private final ExecutorService musicLoader = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "carga-de-musica");
+        thread.setDaemon(true);
+        return thread;
+    });
+    
+    /** Número del último pedido de música: deja sin efecto a los que sigan cargando */
+    private volatile int musicRequest;
+    
+    /** Indica si hay una pista decodificándose */
+    private boolean musicLoading;
     
     /**
      * Constructor privado (singleton).
@@ -456,9 +471,7 @@ public class SoundManager {
         }
         
         // Actualizar volumen de música también
-        if (musicClip != null) {
-            setClipVolume(musicClip, masterVolume * musicVolume);
-        }
+        applyMusicVolume();
     }
     
     /**
@@ -507,6 +520,8 @@ public class SoundManager {
     
     /**
      * Reproduce música de fondo desde un recurso.
+     * Se llama desde el hilo de la interfaz y vuelve enseguida: la pista empieza
+     * cuando termina de cargar.
      * @param resourcePath Ruta al recurso de música
      * @param loop true para reproducir en loop
      */
@@ -515,20 +530,33 @@ public class SoundManager {
             return;
         }
         
-        // No reiniciar si ya está sonando la misma música
-        if (currentMusicPath != null && currentMusicPath.equals(resourcePath) && 
-            musicClip != null && musicClip.isRunning()) {
+        // No reiniciar si ya está sonando o cargando la misma música
+        if (resourcePath.equals(currentMusicPath) && 
+            (musicLoading || musicClip != null && musicClip.isRunning())) {
             return;
         }
         
         stopMusic();
         currentMusicPath = resourcePath;
+        musicLoading = true;
         
+        int request = musicRequest;
+        musicLoader.execute(() -> {
+            if (request != musicRequest) {
+                return; // ya se pidió otra cosa: no vale la pena decodificar
+            }
+            Clip clip = openMusic(resourcePath);
+            SwingUtilities.invokeLater(() -> startMusic(request, clip, loop, resourcePath));
+        });
+    }
+    
+    /** Decodifica la pista completa. Corre en el hilo de carga. */
+    private Clip openMusic(String resourcePath) {
         try {
             InputStream inputStream = getClass().getResourceAsStream(resourcePath);
             if (inputStream == null) {
                 LOGGER.warning("No se encontró el archivo de música: " + resourcePath);
-                return;
+                return null;
             }
             
             BufferedInputStream bufferedIn = new BufferedInputStream(inputStream);
@@ -548,37 +576,59 @@ public class SoundManager {
             
             AudioInputStream decodedAudioIn = AudioSystem.getAudioInputStream(decodedFormat, audioIn);
             
-            Clip newClip = clipFactory.newClip();
-            newClip.open(decodedAudioIn);
-            musicClip = newClip;
-            
-            setClipVolume(musicClip, masterVolume * musicVolume);
-            
-            if (loop) {
-                musicClip.loop(Clip.LOOP_CONTINUOUSLY);
-            } else {
-                // Crear y guardar listener para reproducir la siguiente pista.
-                // El aviso llega en el hilo de audio: el estado se toca solo en el de la interfaz.
-                Clip track = musicClip;
-                gameplayMusicListener = event -> {
-                    if (event.getType() == LineEvent.Type.STOP) {
-                        SwingUtilities.invokeLater(() -> {
-                            if (musicClip == track && !track.isRunning()) {
-                                playNextGameplayTrack();
-                            }
-                        });
-                    }
-                };
-                musicClip.addLineListener(gameplayMusicListener);
-                musicClip.start();
-            }
-            
-            LOGGER.info("Música iniciada: " + resourcePath);
+            Clip clip = clipFactory.newClip();
+            clip.open(decodedAudioIn);
+            return clip;
             
         } catch (UnsupportedAudioFileException e) {
             LOGGER.log(Level.WARNING, "Formato de audio no soportado para música: " + resourcePath, e);
         } catch (IOException | LineUnavailableException | IllegalArgumentException | SecurityException e) {
             LOGGER.log(Level.WARNING, "Error cargando música: " + resourcePath, e);
+        }
+        return null;
+    }
+    
+    /** Arranca la pista ya cargada, salvo que entretanto se haya pedido otra cosa. */
+    private void startMusic(int request, Clip clip, boolean loop, String resourcePath) {
+        if (request != musicRequest) {
+            if (clip != null) {
+                clip.close();
+            }
+            return;
+        }
+        musicLoading = false;
+        if (clip == null) {
+            return;
+        }
+        
+        musicClip = clip;
+        applyMusicVolume();
+        
+        if (loop) {
+            clip.loop(Clip.LOOP_CONTINUOUSLY);
+        } else {
+            // Crear y guardar listener para reproducir la siguiente pista.
+            // El aviso llega en el hilo de audio: el estado se toca solo en el de la interfaz.
+            gameplayMusicListener = event -> {
+                if (event.getType() == LineEvent.Type.STOP) {
+                    SwingUtilities.invokeLater(() -> {
+                        if (musicClip == clip && !clip.isRunning()) {
+                            playNextGameplayTrack();
+                        }
+                    });
+                }
+            };
+            clip.addLineListener(gameplayMusicListener);
+            clip.start();
+        }
+        
+        LOGGER.info("Música iniciada: " + resourcePath);
+    }
+    
+    private void applyMusicVolume() {
+        if (musicClip != null) {
+            float dimFactor = musicDimmed ? 0.3f : 1.0f;
+            setClipVolume(musicClip, masterVolume * musicVolume * dimFactor);
         }
     }
     
@@ -624,6 +674,8 @@ public class SoundManager {
      * Detiene la música de fondo.
      */
     public void stopMusic() {
+        musicRequest++;
+        musicLoading = false;
         if (musicClip != null) {
             // Remover listener si existe para evitar reproducciones automáticas
             if (gameplayMusicListener != null) {
@@ -648,11 +700,7 @@ public class SoundManager {
      */
     public void setMusicVolume(float volume) {
         this.musicVolume = Math.max(0, Math.min(1, volume));
-        if (musicClip != null) {
-            // Aplicar inmediatamente sin verificar isRunning()
-            float actualVolume = musicDimmed ? musicVolume * 0.3f : musicVolume;
-            setClipVolume(musicClip, masterVolume * actualVolume);
-        }
+        applyMusicVolume();
         // No guardar aquí - se guarda desde OptionsPanel al soltar el mouse
     }
     
@@ -660,20 +708,16 @@ public class SoundManager {
      * Atenúa la música (reduce el volumen al 30%).
      */
     public void dimMusic() {
-        if (!musicDimmed && musicClip != null) {
-            musicDimmed = true;
-            setClipVolume(musicClip, masterVolume * musicVolume * 0.3f);
-        }
+        musicDimmed = true;
+        applyMusicVolume();
     }
     
     /**
      * Restaura el volumen normal de la música.
      */
     public void undimMusic() {
-        if (musicDimmed && musicClip != null) {
-            musicDimmed = false;
-            setClipVolume(musicClip, masterVolume * musicVolume);
-        }
+        musicDimmed = false;
+        applyMusicVolume();
     }
     
     /**
