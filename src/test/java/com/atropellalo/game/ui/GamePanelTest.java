@@ -2,7 +2,9 @@ package com.atropellalo.game.ui;
 
 import com.atropellalo.game.enemy.SlowZombie;
 import com.atropellalo.game.loot.XPOrbRarity;
+import com.atropellalo.game.sound.FakeAudio;
 import com.atropellalo.game.sound.SoundManager;
+import com.atropellalo.game.weapon.WeaponType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -141,6 +143,27 @@ class GamePanelTest {
             press(KeyEvent.VK_ESCAPE);
 
             assertTruckStaysStill();
+        });
+    }
+
+    @Test
+    void alMorirSeDetienenLosSonidosEnBucle() throws Exception {
+        onEdt(() -> {
+            try (FakeAudio audio = new FakeAudio()) {
+                SoundManager sound = audio.sound();
+                sound.startWeaponLoop(WeaponType.FLAMETHROWER);
+                panel.getEnemyManager().getEnemies().add(new SlowZombie(0, 0) {
+                    @Override
+                    public void update(float deltaTime, float playerX, float playerY) {
+                        panel.getPlayer().damage(10_000);
+                    }
+                });
+
+                panel.update(0.016f); // muere
+                panel.update(0.016f);
+
+                assertFalse(sound.isLooping(WeaponType.FLAMETHROWER));
+            }
         });
     }
 

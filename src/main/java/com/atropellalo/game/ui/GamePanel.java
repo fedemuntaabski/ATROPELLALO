@@ -514,8 +514,12 @@ public class GamePanel extends JPanel implements KeyListener {
      * Actualiza la lógica del juego.
      */
     void update(float deltaTime) {
-        // No actualizar si el juego terminó o está pausado
-        if (!player.isAlive() || paused || pausedByMenu) {
+        if (!player.isAlive()) {
+            // Las armas ya no se actualizan: nadie más detendría sus sonidos en bucle
+            SoundManager.getInstance().stopAllWeaponLoops();
+            return;
+        }
+        if (paused || pausedByMenu) {
             return;
         }
         

@@ -133,6 +133,13 @@ public class SoundManager {
         return instance;
     }
     
+    /** Reemplaza el singleton en las pruebas y devuelve el anterior. */
+    static synchronized SoundManager replaceInstance(SoundManager replacement) {
+        SoundManager previous = instance;
+        instance = replacement;
+        return previous;
+    }
+    
     /**
      * Carga todos los sonidos de armas.
      */
