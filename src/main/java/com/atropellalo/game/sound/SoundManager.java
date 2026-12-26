@@ -505,15 +505,15 @@ public class SoundManager {
         }
         
         // Detener también todos los clips de los pools por seguridad
-        for (Map.Entry<WeaponType, List<Clip>> entry : weaponClipPools.entrySet()) {
-            List<Clip> pool = entry.getValue();
-            if (pool != null) {
-                for (Clip clip : pool) {
-                    if (clip != null && clip.isRunning()) {
-                        clip.stop();
-                        clip.flush();
-                    }
-                }
+        weaponClipPools.values().forEach(this::stopClips);
+        stopClips(explosionClipPool);
+    }
+    
+    private void stopClips(List<Clip> clips) {
+        for (Clip clip : clips) {
+            if (clip.isRunning()) {
+                clip.stop();
+                clip.flush();
             }
         }
     }
