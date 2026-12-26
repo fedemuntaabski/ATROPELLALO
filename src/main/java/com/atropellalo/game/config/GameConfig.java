@@ -336,8 +336,8 @@ public final class GameConfig {
     
     // ==================== ARMAS - AMETRALLADORA LIGERA ====================
     
-    /** Daño de la ametralladora por disparo (bajo) */
-    public static final float LMG_DAMAGE = 3.5f;
+    /** Daño de la ametralladora por disparo (bajo, pero con mucha cadencia) */
+    public static final float LMG_DAMAGE = 6.0f;
     
     /** Rango de la ametralladora (medio) */
     public static final float LMG_RANGE = 220.0f;
@@ -354,19 +354,19 @@ public final class GameConfig {
     // ==================== ARMAS - LANZAGRANADAS ====================
     
     /** Daño del lanzagranadas (muy alto) */
-    public static final float GRENADE_DAMAGE = 50.0f;
+    public static final float GRENADE_DAMAGE = 60.0f;
     
     /** Rango del lanzagranadas (medio) */
     public static final float GRENADE_RANGE = 200.0f;
     
     /** Delay entre disparos (alto - baja cadencia) */
-    public static final float GRENADE_FIRE_DELAY = 2.0f;
+    public static final float GRENADE_FIRE_DELAY = 1.6f;
     
     /** Disparos simultáneos del lanzagranadas */
     public static final int GRENADE_PROJECTILE_COUNT = 1;
     
     /** Radio de explosión de la granada */
-    public static final float GRENADE_EXPLOSION_RADIUS = 60.0f;
+    public static final float GRENADE_EXPLOSION_RADIUS = 75.0f;
     
     /** Velocidad del proyectil de granada */
     public static final float GRENADE_PROJECTILE_SPEED = 250.0f;
@@ -407,17 +407,17 @@ public final class GameConfig {
     
     // ==================== ARMAS - RIFLE DE FRANCOTIRADOR (SNIPER RAILGUN) ====================
     
-    /** Daño del rifle de francotirador (muy alto - one-shot mayoría de enemigos) */
-    public static final float SNIPER_DAMAGE = 100.0f;
+    /** Daño del rifle de francotirador (muy alto) */
+    public static final float SNIPER_DAMAGE = 80.0f;
     
     /** Rango del rifle de francotirador (muy largo) */
-    public static final float SNIPER_RANGE = 500.0f;
+    public static final float SNIPER_RANGE = 450.0f;
     
     /** Delay entre disparos (muy alto - cadencia baja) */
-    public static final float SNIPER_FIRE_DELAY = 3.5f;
+    public static final float SNIPER_FIRE_DELAY = 3.8f;
     
     /** Cantidad de enemigos que atraviesa el proyectil */
-    public static final int SNIPER_PENETRATION = 4;
+    public static final int SNIPER_PENETRATION = 3;
     
     /** Velocidad del proyectil del francotirador */
     public static final float SNIPER_PROJECTILE_SPEED = 800.0f;
