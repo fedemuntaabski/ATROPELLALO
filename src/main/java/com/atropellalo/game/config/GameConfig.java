@@ -507,13 +507,13 @@ public final class GameConfig {
     // ==================== ESCALADO DE OLEADAS ====================
     
     /** Factor de escalado de vida de enemigos por oleada */
-    public static final float WAVE_HEALTH_SCALING = 1.04f;
+    public static final float WAVE_HEALTH_SCALING = 1.06f;
     
     /** Factor de escalado de velocidad de enemigos por oleada */
     public static final float WAVE_SPEED_SCALING = 1.015f;
     
     /** Factor de escalado de daño de enemigos por oleada */
-    public static final float WAVE_DAMAGE_SCALING = 1.025f;
+    public static final float WAVE_DAMAGE_SCALING = 1.04f;
     
     /** Factor de escalado de XP de enemigos por oleada */
     public static final float WAVE_XP_SCALING = 1.06f;
