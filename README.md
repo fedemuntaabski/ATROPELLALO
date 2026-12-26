@@ -1,4 +1,4 @@
-# Atropellalo - Survivor Game
+# LACOMBINADA - Survivor Game
 
 Juego estilo Vampire Survivors desarrollado en Java usando Swing.
 
