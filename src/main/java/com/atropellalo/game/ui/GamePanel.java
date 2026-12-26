@@ -129,6 +129,10 @@ public class GamePanel extends JPanel implements KeyListener {
      * Inicializa los componentes del juego.
      */
     private void initializeGame() {
+        // Los efectos y los sonidos son globales: que no pasen de una partida a otra
+        VisualEffectManager.getInstance().clear();
+        SoundManager.getInstance().stopAllSounds();
+        
         // Crear jugador en el centro del mundo
         player = new Player(GameConfig.WORLD_WIDTH / 2f, GameConfig.WORLD_HEIGHT / 2f);
         
@@ -234,12 +238,6 @@ public class GamePanel extends JPanel implements KeyListener {
     private void restartGame() {
         LOGGER.info("Reiniciando juego...");
         
-        // Limpiar estado del juego anterior
-        weaponManager.clearProjectiles();
-        com.atropellalo.game.effect.VisualEffectManager.getInstance().clear();
-        com.atropellalo.game.sound.SoundManager.getInstance().stopAllWeaponLoops();
-        
-        // Inicializar nueva partida
         initializeGame();
     }
     

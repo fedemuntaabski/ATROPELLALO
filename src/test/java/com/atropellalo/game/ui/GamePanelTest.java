@@ -1,5 +1,6 @@
 package com.atropellalo.game.ui;
 
+import com.atropellalo.game.effect.VisualEffectManager;
 import com.atropellalo.game.enemy.SlowZombie;
 import com.atropellalo.game.loot.XPOrbRarity;
 import com.atropellalo.game.sound.FakeAudio;
@@ -47,6 +48,17 @@ class GamePanelTest {
     @AfterEach
     void stopLoop() throws Exception {
         onEdt(panel::stopGameLoop);
+    }
+
+    @Test
+    void unaPartidaNuevaNoHeredaEfectosDeLaAnterior() throws Exception {
+        onEdt(() -> {
+            VisualEffectManager.getInstance().createExplosion(100, 100, 50);
+
+            new GamePanel(); // así empieza otra partida desde el menú principal
+
+            assertEquals(0, VisualEffectManager.getInstance().getActiveEffectCount());
+        });
     }
 
     @Test
