@@ -23,7 +23,7 @@ public enum WeaponType {
     SHOTGUN("Escopeta", "Alto daño, rango corto, " + GameConfig.SHOTGUN_PROJECTILE_COUNT + " proyectiles"),
     
     /** Rifle de francotirador - daño puntual altísimo, penetración */
-    SNIPER_RAILGUN("Rifle de Francotirador", "Daño extremo, atraviesa hasta " + GameConfig.SNIPER_PENETRATION + " enemigos");
+    SNIPER_RAILGUN("Rifle de Francotirador", "Daño extremo, atraviesa " + GameConfig.SNIPER_PENETRATION + " enemigos");
     
     private final String displayName;
     private final String description;
