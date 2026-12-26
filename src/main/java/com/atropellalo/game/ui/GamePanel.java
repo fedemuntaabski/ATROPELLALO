@@ -139,9 +139,6 @@ public class GamePanel extends JPanel implements KeyListener {
         // Configurar callback de subida de nivel
         player.setLevelUpCallback(this::onPlayerLevelUp);
         
-        // Sin callback de colisión - el estacionamiento no tiene obstáculos
-        player.setCollisionCallback(null);
-        
         // Crear cámara
         camera = new Camera(1280, 720, GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT);
         
@@ -159,10 +156,10 @@ public class GamePanel extends JPanel implements KeyListener {
         addKeyListener(inputHandler);  // Primero (menor prioridad)
         addKeyListener(this);           // Último (mayor prioridad - incluye debugManager)
         
-        // Crear sistema de loot (sin mapa de colisiones)
+        // Crear sistema de loot
         lootManager = new LootManager();
         
-        // Crear sistema de enemigos (sin mapa de colisiones)
+        // Crear sistema de enemigos
         enemyManager = new EnemyManager();
         enemyManager.setPlayer(player);
         enemyManager.setLootManager(lootManager);

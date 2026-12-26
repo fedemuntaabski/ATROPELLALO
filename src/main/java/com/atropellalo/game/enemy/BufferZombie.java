@@ -162,12 +162,6 @@ public class BufferZombie extends Enemy {
         // Moverse directamente hacia el objetivo
         moveTowardsDirect(targetX, targetY, deltaTime);
         
-        // Verificar colisiones
-        if (collisionChecker != null && collisionChecker.checkCollision(x, y, size, size)) {
-            x = oldX;
-            y = oldY;
-        }
-        
         // Limitar al mundo
         x = Math.max(0, Math.min(x, GameConfig.WORLD_WIDTH - size));
         y = Math.max(0, Math.min(y, GameConfig.WORLD_HEIGHT - size));

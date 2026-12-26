@@ -38,7 +38,6 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
     
     // Sistema de oleadas
     private int currentWave;
-    private float waveTimer;
     private int enemiesRemainingInWave;
     private float spawnTimer;
     private boolean waveInProgress;
@@ -71,7 +70,6 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
         this.pendingEnemies = new ArrayList<>();
         this.random = random;
         this.currentWave = 0;
-        this.waveTimer = 3.0f; // Primera oleada después de 3 segundos
         this.enemiesRemainingInWave = 0;
         this.spawnTimer = 0;
         this.waveInProgress = false;
@@ -315,7 +313,6 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
     
     /**
      * Crea un enemigo del tipo especificado con escalado por oleada.
-     * Configura el verificador de colisiones si hay mapa disponible.
      */
     private Enemy createEnemy(EnemyType type, float x, float y) {
         // Calcular factores de escalado según la oleada actual
@@ -650,13 +647,6 @@ public class EnemyManager implements ExplosiveZombie.ExplosionCallback,
         g2d.setColor(Color.WHITE);
         g2d.drawString(waveText, x, y);
         g2d.drawString(killsText, x, y + 20);
-        
-        // Mostrar countdown si hay espera
-        if (!waveInProgress && waveTimer > 0) {
-            g2d.setColor(Color.YELLOW);
-            String nextWave = "Siguiente oleada: " + (int)Math.ceil(waveTimer) + "s";
-            g2d.drawString(nextWave, x - 30, y + 40);
-        }
         
         // Mostrar enemigos restantes o alerta de jefe
         if (waveInProgress) {

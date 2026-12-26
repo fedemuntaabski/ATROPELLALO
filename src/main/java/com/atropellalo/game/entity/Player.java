@@ -59,42 +59,11 @@ public class Player {
     // Callback para notificar subida de nivel
     private LevelUpCallback levelUpCallback;
     
-    // Callback para verificar colisiones con el mapa
-    private CollisionCallback collisionCallback;
-    
     /**
      * Interface para notificar cuando el jugador sube de nivel.
      */
     public interface LevelUpCallback {
         void onLevelUp(int newLevel);
-    }
-    
-    /**
-     * Interface para verificar colisiones con el entorno.
-     */
-    public interface CollisionCallback {
-        /**
-         * Verifica si hay colisión en una posición.
-         * @param x Coordenada X
-         * @param y Coordenada Y
-         * @param width Ancho del objeto
-         * @param height Alto del objeto
-         * @return true si hay colisión
-         */
-        boolean checkCollision(float x, float y, float width, float height);
-        
-        /**
-         * Resuelve una colisión y devuelve la posición corregida.
-         * @param oldX Posición X anterior
-         * @param oldY Posición Y anterior
-         * @param newX Posición X nueva
-         * @param newY Posición Y nueva
-         * @param width Ancho del objeto
-         * @param height Alto del objeto
-         * @return Array con [x, y] corregidos
-         */
-        float[] resolveCollision(float oldX, float oldY, float newX, float newY, 
-                                  float width, float height);
     }
     
     public Player(float startX, float startY) {
@@ -165,17 +134,8 @@ public class Player {
     }
     
     /**
-     * Establece el callback para verificar colisiones con el entorno.
-     * @param callback Callback de colisión
-     */
-    public void setCollisionCallback(CollisionCallback callback) {
-        this.collisionCallback = callback;
-    }
-    
-    /**
      * Actualiza la posición del jugador según su velocidad.
      * Consume combustible si está en movimiento.
-     * Verifica colisiones con el entorno.
      * @param deltaTime Tiempo transcurrido desde el último update (en segundos)
      */
     public void update(float deltaTime) {
@@ -216,18 +176,6 @@ public class Player {
             // Limitar al mundo (usando las dimensiones rectangulares)
             newX = Math.max(0, Math.min(newX, GameConfig.WORLD_WIDTH - GameConfig.PLAYER_WIDTH));
             newY = Math.max(0, Math.min(newY, GameConfig.WORLD_HEIGHT - GameConfig.PLAYER_HEIGHT));
-            
-            // Verificar colisiones si hay callback configurado
-            if (collisionCallback != null) {
-                if (collisionCallback.checkCollision(newX, newY, GameConfig.PLAYER_WIDTH, GameConfig.PLAYER_HEIGHT)) {
-                    // Resolver colisión
-                    float[] resolved = collisionCallback.resolveCollision(
-                        x, y, newX, newY, GameConfig.PLAYER_WIDTH, GameConfig.PLAYER_HEIGHT
-                    );
-                    newX = resolved[0];
-                    newY = resolved[1];
-                }
-            }
             
             // Actualizar rotación basada en velocidad
             if (velocityX != 0 || velocityY != 0) {

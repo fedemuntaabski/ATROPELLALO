@@ -268,10 +268,7 @@ public final class GameConfig {
     public static float BROOD_CARRIER_SPAWN_DAMAGE_SCALE = 0.6f;
     
     // ==================== SISTEMA DE OLEADAS ====================
-    
-    /** Tiempo entre oleadas (segundos) */
-    public static float WAVE_INTERVAL = 8.0f;
-    
+        
     /** Número base de enemigos por oleada */
     public static int WAVE_BASE_ENEMIES = 8;
     

@@ -119,7 +119,6 @@ public class LootManager {
     
     /**
      * Genera un orbe de XP en una posición específica.
-     * Verifica que no colisione con edificios si hay mapa configurado.
      * @param x Posición X
      * @param y Posición Y
      * @param xpValue Cantidad de XP base
@@ -132,8 +131,6 @@ public class LootManager {
         
         float finalX = x + offsetX;
         float finalY = y + offsetY;
-        
-        // Sin colisiones en el estacionamiento - spawns siempre válidos
         
         xpOrbs.add(new XPOrb(finalX, finalY, xpValue, rarity));
     }

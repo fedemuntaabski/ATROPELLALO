@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * Clase abstracta base para todos los enemigos.
- * Implementa comportamiento de persecución hacia el jugador con A* pathfinding.
+ * Los enemigos persiguen al jugador en línea recta.
  */
 public abstract class Enemy implements BuffableEnemy {
     
@@ -34,29 +34,6 @@ public abstract class Enemy implements BuffableEnemy {
     protected Map<AnimationState, Animation> animations;
     protected AnimationState currentAnimState;
     protected float rotation; // Rotación basada en dirección de movimiento
-    
-    // Callback para verificar colisiones con el mapa
-    protected CollisionChecker collisionChecker;
-    
-    // Sistema de fallback (movimiento directo sin pathfinding)
-    protected float stuckTimer;                    // Tiempo que lleva bloqueado
-    protected float avoidanceAngle;                // Ángulo actual de evasión
-    protected boolean isAvoiding;                  // Si está en modo evasión
-    protected float avoidanceTimer;                // Timer para modo evasión
-    protected int avoidanceAttempts;               // Intentos de evasión
-    protected float lastValidAngle;                // Último ángulo válido
-    protected static final float STUCK_THRESHOLD = 0.2f;    // Tiempo antes de considerar "stuck"
-    protected static final float AVOIDANCE_DURATION = 0.3f;  // Duración del movimiento de evasión
-    protected static final int MAX_AVOIDANCE_ATTEMPTS = 8;   // Máximo de intentos
-    protected float lastX, lastY;                  // Posición anterior para detectar bloqueo
-    protected float totalStuckTime;                // Tiempo total bloqueado para teleport de emergencia
-    
-    /**
-     * Interface para verificar colisiones con el entorno.
-     */
-    public interface CollisionChecker {
-        boolean checkCollision(float x, float y, float width, float height);
-    }
     
     /**
      * Constructor base para enemigos.
@@ -96,31 +73,10 @@ public abstract class Enemy implements BuffableEnemy {
         this.alive = true;
         this.damageCooldown = 0;
         this.xpMultiplier = (healthScale + speedScale + damageScale) / 3.0f;
-        this.collisionChecker = null;
-        
-        // Inicializar sistema de movimiento directo (sin pathfinding en estacionamiento)
-        this.stuckTimer = 0;
-        this.avoidanceAngle = 0;
-        this.isAvoiding = false;
-        this.avoidanceTimer = 0;
-        this.avoidanceAttempts = 0;
-        this.lastValidAngle = 0;
-        this.lastX = x;
-        this.lastY = y;
-        this.totalStuckTime = 0;
-        
         // Inicializar sistema de animaciones (las subclases deben cargar sus animaciones)
         this.animations = null;
         this.currentAnimState = AnimationState.IDLE;
         this.rotation = 0;
-    }
-    
-    /**
-     * Establece el verificador de colisiones con el mapa.
-     * @param checker Verificador de colisiones
-     */
-    public void setCollisionChecker(CollisionChecker checker) {
-        this.collisionChecker = checker;
     }
     
     /**
@@ -145,7 +101,7 @@ public abstract class Enemy implements BuffableEnemy {
         float oldX = x;
         float oldY = y;
         
-        // Perseguir al jugador directamente (sin pathfinding en el estacionamiento abierto)
+        // Perseguir al jugador directamente
         moveTowardsDirect(playerX, playerY, deltaTime);
         
         // Actualizar estado de animación basado en movimiento
@@ -215,7 +171,7 @@ public abstract class Enemy implements BuffableEnemy {
     }
     
     /**
-     * Mueve al enemigo directamente hacia el objetivo (sin pathfinding).
+     * Mueve al enemigo en línea recta hacia el objetivo.
      * El estacionamiento es un espacio abierto sin obstáculos.
      */
     protected void moveTowardsDirect(float targetX, float targetY, float deltaTime) {
@@ -235,7 +191,6 @@ public abstract class Enemy implements BuffableEnemy {
     }
     
     /**
-     * Actualiza el path A* hacia el jugador.
      * Renderiza el enemigo.
      * @param g2d Contexto gráfico
      */

@@ -156,14 +156,8 @@ public class BroodCarrier extends Enemy {
         float oldX = x;
         float oldY = y;
         
-        // Moverse hacia el jugador usando pathfinding
+        // Moverse hacia el jugador
         moveTowardsDirect(playerX, playerY, deltaTime);
-        
-        // Verificar colisiones
-        if (collisionChecker != null && collisionChecker.checkCollision(x, y, size, size)) {
-            x = oldX;
-            y = oldY;
-        }
         
         clampToWorld();
         

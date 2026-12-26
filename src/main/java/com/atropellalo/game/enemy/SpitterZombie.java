@@ -171,12 +171,6 @@ public class SpitterZombie extends Enemy {
         }
         // Si está en rango óptimo, se queda quieto
         
-        // Verificar colisiones
-        if (collisionChecker != null && collisionChecker.checkCollision(x, y, size, size)) {
-            x = oldX;
-            y = oldY;
-        }
-        
         clampToWorld();
         
         // Actualizar animación
