@@ -24,6 +24,8 @@ public class BruiserBoss extends Enemy {
     
     // Sprite compartido para todos los BruiserBoss
     private static final BufferedImage sprite = SpriteLoader.load(SPRITE_PATH);
+    // La imagen trae margen transparente: fila donde empieza el dibujo
+    private static final int SPRITE_TOP_ROW = firstVisibleRow(sprite);
     
     // Estados del jefe
     private enum BossState {
@@ -335,15 +337,38 @@ public class BruiserBoss extends Enemy {
             g2d.fillOval(renderX - 10, renderY - 5, size + 20, size + 10);
         }
         
-        renderBossHealthBar(g2d, renderX, renderY);
-        renderBossIndicator(g2d, renderX, renderY);
+        // Barra y nombre por encima del sprite, sin salirse por el borde superior del mapa
+        int barY = Math.max(visibleTop() - 12, 18);
+        renderBossHealthBar(g2d, renderX, barY);
+        renderBossIndicator(g2d, renderX, barY);
+    }
+    
+    private static int firstVisibleRow(BufferedImage image) {
+        if (image != null) {
+            for (int row = 0; row < image.getHeight(); row++) {
+                for (int column = 0; column < image.getWidth(); column++) {
+                    if ((image.getRGB(column, row) >>> 24) > 32) {
+                        return row;
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+    
+    /** Coordenada Y donde empieza lo que se ve del jefe. */
+    private int visibleTop() {
+        if (sprite == null) {
+            return (int) y;
+        }
+        return (int) (getCenterY() - (sprite.getHeight() / 2f - SPRITE_TOP_ROW) * calculateScale());
     }
     
     /**
      * Calcula el factor de escala del sprite.
      * @return Factor de escala
      */
-    private float calculateScale() {
+    float calculateScale() {
         return (sprite != null) ? ((float) size / sprite.getWidth()) * SPRITE_SCALE : SPRITE_SCALE;
     }
     
@@ -420,11 +445,10 @@ public class BruiserBoss extends Enemy {
     /**
      * Renderiza la barra de vida del jefe.
      */
-    private void renderBossHealthBar(Graphics2D g2d, int renderX, int renderY) {
+    private void renderBossHealthBar(Graphics2D g2d, int renderX, int barY) {
         int barWidth = size + 20;
         int barHeight = 8;
         int barX = renderX - 10;
-        int barY = renderY - 20;
         
         // Fondo de la barra
         g2d.setColor(new Color(40, 40, 40));
@@ -444,13 +468,13 @@ public class BruiserBoss extends Enemy {
     /**
      * Renderiza el indicador de jefe sobre el enemigo.
      */
-    private void renderBossIndicator(Graphics2D g2d, int renderX, int renderY) {
+    private void renderBossIndicator(Graphics2D g2d, int renderX, int barY) {
         g2d.setColor(new Color(218, 165, 32));
         g2d.setFont(new Font(Font.DIALOG, Font.BOLD, 12));
         String bossLabel = "★ APLASTADOR ★";
         FontMetrics fm = g2d.getFontMetrics();
         int labelWidth = fm.stringWidth(bossLabel);
-        g2d.drawString(bossLabel, renderX + size / 2 - labelWidth / 2, renderY - 25);
+        g2d.drawString(bossLabel, renderX + size / 2 - labelWidth / 2, barY - 5);
     }
     
     @Override

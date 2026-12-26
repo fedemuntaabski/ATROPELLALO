@@ -9,6 +9,7 @@ import java.awt.image.BufferedImage;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BossTest {
@@ -103,7 +104,13 @@ class BossTest {
         boss.render(g2d);
         g2d.dispose();
 
-        // La barra mide 8 px de alto y empieza 20 px sobre la esquina del jefe
-        assertEquals(barColor.getRGB(), canvas.getRGB((int) boss.getCenterX(), (int) boss.getY() - 16));
+        // Centrada en el jefe y por encima de su esquina superior, a la altura que sea
+        int column = (int) boss.getCenterX();
+        for (int row = 0; row < (int) boss.getY(); row++) {
+            if (canvas.getRGB(column, row) == barColor.getRGB()) {
+                return;
+            }
+        }
+        fail("no hay barra sobre " + boss.getType());
     }
 }
