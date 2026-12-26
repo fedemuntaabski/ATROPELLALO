@@ -481,7 +481,7 @@ public final class GameConfig {
     public static final float UPGRADE_WEAPON_DAMAGE_FACTOR = 1.25f;
     
     /** Factor de mejora de cadencia de arma */
-    public static final float UPGRADE_WEAPON_FIRE_RATE_FACTOR = 0.83f;
+    public static final float UPGRADE_WEAPON_FIRE_RATE_FACTOR = 0.8f;
     
     /** Factor de mejora del radio de explosión del lanzagranadas */
     public static final float UPGRADE_WEAPON_AREA_FACTOR = 1.3f;

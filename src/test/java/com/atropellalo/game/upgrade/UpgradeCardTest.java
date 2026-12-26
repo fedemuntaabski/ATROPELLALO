@@ -66,6 +66,21 @@ class UpgradeCardTest {
         assertSays(card, flamethrower.getRange() / before);
     }
 
+    @Test
+    void mejorarLaCadenciaRindeTantoComoMejorarElDano() {
+        WeaponManager weapons = new WeaponManager();
+        Weapon pistol = weapons.getWeapon(WeaponType.PISTOL);
+        float damage = pistol.getDamage();
+        float delay = pistol.getFireRate();
+
+        upgrades.applyUpgrade(card(weapons, UpgradeType.WEAPON_DAMAGE, WeaponType.PISTOL), player, weapons);
+        upgrades.applyUpgrade(card(weapons, UpgradeType.WEAPON_FIRE_RATE, WeaponType.PISTOL), player, weapons);
+
+        float damageGain = pistol.getDamage() / damage;
+        float rateGain = delay / pistol.getFireRate();
+        assertTrue(rateGain >= damageGain - 0.005f, "daño x" + damageGain + ", cadencia x" + rateGain);
+    }
+
     private void assertSays(UpgradeOption card, float ratio) {
         String percentage = Math.round((ratio - 1) * 100) + "%";
         assertTrue(card.getDescription().contains(percentage),
