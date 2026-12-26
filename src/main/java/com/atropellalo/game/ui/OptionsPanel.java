@@ -1,7 +1,6 @@
 package com.atropellalo.game.ui;
 
 import com.atropellalo.game.config.ConfigManager;
-import com.atropellalo.game.config.GameConfig;
 import com.atropellalo.game.sound.SoundManager;
 
 import javax.swing.JPanel;
@@ -131,7 +130,7 @@ public class OptionsPanel extends JPanel {
         int musicSliderY = getHeight() / 2 + 40;
         int sliderX = centerX - SLIDER_WIDTH / 2;
         
-        int weaponHandleX = sliderX + (int)(GameConfig.SOUND_WEAPON_VOLUME * SLIDER_WIDTH) - HANDLE_SIZE / 2;
+        int weaponHandleX = sliderX + (int)(SoundManager.getInstance().getWeaponVolume() * SLIDER_WIDTH) - HANDLE_SIZE / 2;
         int musicHandleX = sliderX + (int)(SoundManager.getInstance().getMusicVolume() * SLIDER_WIDTH) - HANDLE_SIZE / 2;
         
         boolean wasHoveringWeapon = hoveringWeaponHandle;
